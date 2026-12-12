@@ -199,6 +199,7 @@ form .btn{width:100%;margin-top:1.4rem}
 .young{max-width:980px;gap:.9rem 2.2rem;margin-top:3.4rem}
 .young li{display:flex;align-items:center;gap:.5rem;font:700 1.2rem/1.5 var(--disp);color:var(--arakku)}
 .young svg{width:30px}
+.kutties{font-size:clamp(1.35rem,3.6vw,2.1rem);color:var(--arakku);margin:2.8rem auto 0}
 
 .photo{background:radial-gradient(circle at 50% 45%,#8a1a2b,var(--arakku-d) 70%);color:var(--cream);text-align:center;padding:190px clamp(.9rem,4vw,4rem) 9rem}
 .photo figure{max-width:1380px;margin:auto}

@@ -1,6 +1,6 @@
 /* ---------- Details you may want to change ---------- */
 const CONFIG = {
-  whatsapp: '919087730125',               // RSVP replies go to this WhatsApp number
+  whatsapp: '+91 9087730125',               // RSVP replies go to this WhatsApp number
   start: '2027-02-18T07:45:00+05:30',
   end:   '2027-02-18T08:30:00+05:30',
   address: '21-A, மகால் 6வது தெரு, மதுரை - 625001'
@@ -25,8 +25,9 @@ const COUPLES = [
 const SINGLES = [
   'கணேஷ்', 'கார்த்திக்', 'சுவேதா', 'யோகேஸ்வரன்',
   'சாரு ஹர்ஷினி', 'கமலேஷ்', 'ஜெய்ஷ்னவி', 'அமோகா',
-  'சந்தோஷ்', 'விஷ்வா', 'லோக பிரசன்னா', 'சந்தோஷ்',
-  'தர்ஷினி', 'கவின்', 'சச்சின்', 'தஸ்வின்', 'ஹஸ்ரிதன்'
+  'சந்தோஷ்', 'விஷ்வா', 'லோக பிரசன்னா',
+  { title: 'குட்டீஸ்' },
+  'சந்தோஷ்', 'தர்ஷினி', 'கவின்', 'சச்சின்', 'தஸ்வின்', 'ஹஸ்ரிதன்'
 ];
 /* ----------------------------------------------------- */
 
@@ -122,7 +123,16 @@ const fireworks = (() => {
 
 /* family names */
 $('#couples').innerHTML = COUPLES.map(([a, b]) => `<li${a === 'லோகநாதன்' ? ' class="host"' : ''}><div><span>${a}</span><span>${b}</span></div></li>`).join('');
-$('#singles').innerHTML = SINGLES.map(n => `<li><canvas></canvas><b>${n}</b></li>`).join('');
+{
+  const el = $('#singles'), groups = [[]], li = n => `<li><canvas></canvas><b>${n}</b></li>`;
+  for (const item of SINGLES) typeof item === 'string' ? groups[groups.length - 1].push(item) : groups.push(item.title, []);
+  el.innerHTML = groups[0].map(li).join('');
+  let after = el;
+  for (let i = 1; i < groups.length; i += 2) {
+    after.insertAdjacentHTML('afterend', `<h3 class="kutties">${groups[i]}</h3><ul class="young">${groups[i + 1].map(li).join('')}</ul>`);
+    after = after.nextElementSibling.nextElementSibling;
+  }
+}
 
 /* ---------- petals ---------- */
 const petals = (() => {

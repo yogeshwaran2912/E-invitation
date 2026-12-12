@@ -49,7 +49,7 @@ void main(){vec2 u=(gl_FragCoord.xy/SZ)*2.-1.;vec3 ro=vec3(0,0,4.4),rd=normalize
   const KIND = [0, 1, 6, 4, 7, 5, 8, 2, 3, 1, 6, 5, 8, 4, 0, 3, 7];
   const fam = $('#family'), tiles = [];
   $$('#couples li').forEach((li, i) => { const c = document.createElement('canvas'); $('div', li).prepend(c); tiles.push({ el: li, c, k: 9, h: i * .137 + .1 }); });
-  $$('#singles li').forEach((li, i) => tiles.push({ el: li, c: $('canvas', li), k: KIND[i % KIND.length], h: (i * .381966) % 1 }));
+  $$('.young li').forEach((li, i) => tiles.push({ el: li, c: $('canvas', li), k: KIND[i % KIND.length], h: (i * .381966) % 1 }));
   const S = innerWidth < 821 ? 232 : 256; tiles.forEach(t => { t.c.width = t.c.height = S; t.x = t.c.getContext('2d'); t.c.setAttribute('aria-hidden', 'true'); });
 
   const cv = document.createElement('canvas'); cv.width = cv.height = S;

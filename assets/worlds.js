@@ -2,12 +2,8 @@
    Loads after app.js. Colours for the page itself are in worlds.css. */
 const WORLDS = {
   vaigai:  { n: 'வைகை விடியல்',     c: '#4a1740', raga: [16 / 15, 6 / 5, 3 / 2, 8 / 5], petals: ['#ffd9a0', '#ff9e7a', '#ffe9c9', '#f2647c'], lotus: ['#ff8a5c', '#ffd2a0', '#f2647c'] },
-  kulam:   { n: 'தாமரைக் குளம்',    c: '#9fdccb', raga: [9 / 8, 5 / 4, 3 / 2, 5 / 3],   petals: ['#ff9fc4', '#ffd3e3', '#f2649a', '#ffffff'], lotus: ['#f2649a', '#ffc4da', '#ff8fb8'] },
   pattu:   { n: 'காஞ்சிப் பட்டு',     c: '#6d0a26', raga: [9 / 8, 4 / 3, 3 / 2, 5 / 3],   petals: ['#ffd66b', '#e8a020', '#d81e4a', '#fff0c0'], lotus: ['#e01e4e', '#ffc860', '#ff7a30'] },
-  deepam:  { n: 'தீபத் திருவிழா',     c: '#120a1c', raga: [9 / 8, 5 / 4, 3 / 2, 15 / 8],  petals: ['#ffb03a', '#ffd98a', '#ff7a1e', '#ffe9b8'], lotus: ['#ff8a1e', '#ffd27a', '#e0501e'] },
-  vinmeen: { n: 'புனர்பூச வானம்',     c: '#060b1f', raga: [9 / 8, 6 / 5, 3 / 2, 5 / 3],   petals: ['#dfe9ff', '#a9c0ff', '#ffffff', '#ffe6b0'], lotus: ['#7f9cff', '#dfe8ff', '#b9a0ff'] },
-  mayil:   { n: 'மயில் தோகை',       c: '#03282c', raga: [9 / 8, 4 / 3, 3 / 2, 9 / 5],   petals: ['#27c7a5', '#ffd66b', '#1b7fd0', '#bff5c8'], lotus: ['#12b59a', '#e2d060', '#1f74d8'] },
-  royal:   { n: 'அரண்மனை',         c: '#4c1389', raga: [9 / 8, 5 / 4, 3 / 2, 15 / 8],  petals: null, lotus: ['#ec4899', '#a78bfa', '#22d3ee'] }
+  deepam:  { n: 'தீபத் திருவிழா',     c: '#120a1c', raga: [9 / 8, 5 / 4, 3 / 2, 15 / 8],  petals: ['#ffb03a', '#ffd98a', '#ff7a1e', '#ffe9b8'], lotus: ['#ff8a1e', '#ffd27a', '#e0501e'] }
 };
 
 const GLSL = `#version 300 es
@@ -61,36 +57,6 @@ void main(){float a=R.x/R.y;vec2 p=(gl_FragCoord.xy-.5*R)/R.y;p+=M*vec2(.008,.00
       c+=vec3(1.,.5,.15)*exp(-abs(e.x+w*.03)*90.)*smoothstep(-.12,0.,e.y)*step(e.y,-.006)*.45*fl;}}
   c*=1.-.30*dot(p,p)/(a*.6+.2);O=vec4(pow(c,vec3(1.06)),1);}`,
 
-/* ---- lotus pond with koi, in morning light ---- */
-kulam: `
-float caus(vec2 p){p=mod(p*TAU*.55,TAU)-250.;vec2 i=p;float c=1.;for(int n=0;n<4;n++){float t=T*.35*(1.-3.5/float(n+1));i=p+vec2(cos(t-i.x)+sin(t+i.y),sin(t-i.y)+cos(t+i.x));c+=1./length(vec2(p.x/(sin(i.x+t)/.005),p.y/(cos(i.y+t)/.005)));}c/=4.;c=1.17-pow(c,1.4);return pow(abs(c),8.);}
-vec4 koi(vec2 p,float s){p.y+=sin(p.x*2.6+T*4.2+s*9.)*.13*smoothstep(.9,-1.5,p.x);float x=p.x;
-  float w=.27*pow(max(0.,1.-x*x),.55)*mix(.3,1.,smoothstep(-1.,.35,x));float b=smoothstep(.03,-.03,abs(p.y)-w)*step(abs(x),.985);
-  float tw=(-.82-x)*.62;float tail=step(x,-.82)*smoothstep(-1.75,-1.45,x)*smoothstep(.05,-.02,abs(p.y)-tw)*step(.01,tw)*(.45+.4*sin(p.y*50.)*.3)*smoothstep(.02,.1,abs(p.y)+(-.95-x<0.?.1:0.)+.06);
-  vec2 f=vec2(x-.22,abs(p.y)-.34);f*=rot(-.7);float fin=smoothstep(.04,-.02,length(f*vec2(1.,2.3))-.19)*.6;
-  float pt=smoothstep(.46,.56,ns(vec2(x*2.3+s*17.,p.y*2.6+s*5.)));vec3 A=h1(s+3.)>.4?vec3(1.,.36,.08):vec3(1.,.66,.14);vec3 c=mix(vec3(1.,.98,.94),A,h1(s+8.)>.7?1.:pt);
-  c*=.80+.28*(1.-abs(p.y)/max(w,.02));c=mix(c,vec3(.1),smoothstep(.035,.02,length(vec2(x-.74,abs(p.y)-.12))));
-  float al=max(b,max(tail,fin)*.8);return vec4(mix(mix(vec3(1.,.95,.9),A,.6),c,b),al);}
-vec4 pad(vec2 p,float r,float s){float l=length(p),an=atan(p.y,p.x);float nt=smoothstep(.0,.05,abs(an)-.20*(.3+l/r*.7));float m=smoothstep(.004,-.004,l-r*(1.+.02*sin(an*9.+s)))*nt;
-  float v=pow(abs(cos(an*9.+.15*sin(l*40.))),40.)*smoothstep(0.,.3,l/r);vec3 c=mix(vec3(.20,.52,.30),vec3(.42,.70,.36),l/r*.8+.2*ns(p*30.+s));c=mix(c,vec3(.66,.84,.50),v*.6);c=mix(c,vec3(.60,.78,.40),smoothstep(.93,1.,l/r));c*=.86+.22*dot(normalize(p+1e-4),vec2(-.5,.8));return vec4(c,m);}
-vec4 lotus(vec2 p,float r,float s){vec4 o=vec4(0);float l=length(p),an=atan(p.y,p.x);
-  for(int k=0;k<5;k++){float f=float(k),n=k<3?9.:7.,L=r*(1.-.17*f)*(1.+.02*sin(T*.8+s+f));float st=TAU/n,q=an+f*st*.5+s;float al=mod(q+st*.5,st)-st*.5;float y=l/L;if(y>1.)continue;
-    float w=.35*L*pow(sin(3.14159*pow(y,.62)),.9);float x=al*l*(1.+.2*y);float m=smoothstep(.003,-.004,abs(x)-w);
-    vec3 c=mix(vec3(1.,.93,.90),vec3(.95,.34,.56),smoothstep(.2,1.,y));c=mix(c,vec3(1.,.97,.98),smoothstep(.8,1.,abs(x)/w)*.5);c-=.05*pow(abs(sin(x/L*55.)),6.);c*=.70+.36*smoothstep(0.,.75,y)+.05*f;
-    o=mix(o,vec4(c,1.),m);}
-  float g=smoothstep(.16,.145,l/r);vec3 y=vec3(.95,.78,.22)*(.8+.3*step(.5,ns(p/r*40.)));o=mix(o,vec4(1.,.75,.2,1.),smoothstep(.27,.20,l/r)*step(.4,fract(an*6.))*.9);o=mix(o,vec4(y,1.),g);return o;}
-void main(){float a=R.x/R.y;vec2 p=(gl_FragCoord.xy-.5*R)/R.y;vec3 tp=taps(p,.26);float z0=clamp(.78/a,1.,1.65);p*=z0;a*=z0;vec2 q=p+tp.xy*.03+.004*vec2(sin(p.y*22.+T),cos(p.x*19.+T*.8));q.y-=S*.25;
-  vec3 c=mix(vec3(.46,.80,.74),vec3(.76,.94,.84),smoothstep(-.6,.6,q.y+.25*fbm(q*2.)));c=mix(c,c*vec3(.88,.97,.95),fbm(q*5.+3.));float k=caus(q*1.1);c+=vec3(1.,1.,.88)*k*.24;
-  for(int i=0;i<8;i++){float f=float(i),t=T*(.10+.05*h1(f))+f*7.3;float ax=a*.5+.05;vec2 b=vec2(ax*sin(t*.9+f),.44*z0*sin(t*.63+f*2.1)),v=vec2(ax*.9*cos(t*.9+f),.44*.63*cos(t*.63+f*2.1));
-    vec2 n=normalize(v);float s=.062+.022*h1(f+5.);vec2 d=q-b;if(dot(d,d)>.05)continue;vec2 e=vec2(dot(d,n),dot(d,vec2(-n.y,n.x)))/s;vec2 ds=d+vec2(-.018,.03);vec2 es=vec2(dot(ds,n),dot(ds,vec2(-n.y,n.x)))/s;
-    c*=1.-.22*koi(es,f).a;vec4 z=koi(e,f);c=mix(c,z.rgb*(.93+.2*k),z.a*.93);}
-  vec2 g=p;g.y-=S*.5;
-  for(int i=0;i<13;i++){float f=float(i);float sd=mod(f,2.)*2.-1.;vec2 b=vec2(sd*(a*.5-.17*pow(h1(f+1.),1.5)+.03),(-.52+1.02*fract(f*.618+.1))*z0);b+=.006*vec2(sin(T*.5+f),cos(T*.4+f*2.));float r=.055+.06*h1(f+21.);vec2 d=(g-b);if(dot(d,d)>.04)continue;
-    d*=rot(f*2.4+.05*sin(T*.3+f));c*=1.-.28*pad(d+vec2(.010,.016),r*1.02,f).a;vec4 z=pad(d,r,f);c=mix(c,z.rgb,z.a);}
-  for(int i=0;i<7;i++){float f=float(i);float sd=mod(f,2.)*2.-1.;vec2 b=vec2(sd*(a*.5-.05-.07*h1(f+3.)),(-.42+.88*fract(f*.618+.33))*z0);b+=.006*vec2(sin(T*.5+f),cos(T*.4+f));float r=.075+.04*h1(f+12.);vec2 d=g-b;if(dot(d,d)>.04)continue;
-    c*=1.-.25*smoothstep(r*1.15,r*.5,length(d+vec2(.01,.02)));vec4 z=lotus(d,r,f);c=mix(c,z.rgb,z.a);}
-  c+=tp.z*.28;O=vec4(c,1);}`,
-
 /* ---- Kanchipuram silk moving in the wind ---- */
 pattu: `
 float ht(vec2 p){float t=T*.22;vec2 q=p*rot(.42);q.x+=.16*sin(q.y*1.9+t)+.07*sin(q.y*4.3-t*1.3);float h=.5*sin(q.x*7.+t*1.4+.6*sin(q.y*1.7-t))+.26*sin(q.x*13.-t*1.1+1.3*sin(q.y*2.3+t*.7))+.10*sin(q.x*25.+q.y*5.+t*1.7);
@@ -127,38 +93,7 @@ void main(){float a=R.x/R.y;vec2 p=(gl_FragCoord.xy-.5*R)/R.y;vec3 tp=taps(p,.5)
     float bowl=smoothstep(.0012,-.0012,length(u*vec2(1.,1.9)-vec2(0.,.010))-.021)*step(u.y,.006);c=mix(c,mix(vec3(.34,.11,.05),vec3(.95,.45,.14),smoothstep(-.006,.006,u.y)),bowl);
     vec2 e=u-vec2(.0018*sin(T*5.+id*3.+f),.014);e.x*=1.+max(e.y,0.)*55.;float fm=length(e*vec2(1.,.45))-.0062;c=mix(c,mix(vec3(1.,.62,.14),vec3(1.,.96,.74),smoothstep(0.,-.004,fm)),smoothstep(.0012,-.0012,fm));}
   for(int i=0;i<26;i++){float f=float(i),t=fract(h1(f)+T*(.05+.05*h1(f+3.)));vec2 b=vec2((h1(f+7.)-.5)*a+.03*sin(T+f*4.),-.45+t*.8);c+=vec3(1.,.55,.15)*smoothstep(.0035,0.,length(p-b))*(1.-t);}
-  c+=vec3(1.,.6,.2)*max(tp.z,0.)*.3;O=vec4(c*1.05,1);}`,
-
-/* ---- the real stars of Punarvasu (Gemini) above Madurai ---- */
-vinmeen: `
-const vec2 G[15]=vec2[15](vec2(-.62,.82),vec2(-.83,.50),vec2(.43,-.45),vec2(-.35,.01),vec2(.33,.26),vec2(-.05,-.10),vec2(.92,.05),vec2(.73,.05),vec2(.31,-.74),vec2(-.31,-.44),vec2(-.18,.68),vec2(.17,.98),vec2(-.45,.49),vec2(-.64,.41),vec2(-.81,.21));
-const ivec2 E[14]=ivec2[14](ivec2(0,10),ivec2(10,11),ivec2(10,12),ivec2(10,4),ivec2(4,7),ivec2(7,6),ivec2(1,13),ivec2(13,12),ivec2(13,14),ivec2(13,3),ivec2(3,5),ivec2(5,2),ivec2(3,9),ivec2(9,8));
-void main(){float a=R.x/R.y;vec2 p=(gl_FragCoord.xy-.5*R)/R.y;p+=taps(p,.5).xy*.01;vec2 o=p+M*vec2(-.02,-.012)+vec2(0.,-S*.25);
-  vec3 c=mix(vec3(.05,.09,.22),vec3(.012,.02,.07),smoothstep(-.5,.45,p.y));c+=vec3(.16,.13,.20)*smoothstep(-.1,-.5,p.y)*.8;
-  vec2 m=o*rot(.62);float w=fbm(m*vec2(2.2,3.4)+vec2(T*.006,3.)),w2=fbm(m*5.+w*2.-T*.004);float bn=exp(-pow((m.y+.05+.2*(w-.5))*3.4,2.));
-  c+=bn*(vec3(.18,.24,.52)*w2*1.1+vec3(.42,.20,.42)*w*w*.7+vec3(.55,.42,.30)*pow(w2,3.)*1.6);c*=1.-bn*smoothstep(.50,.72,fbm(m*vec2(3.,7.)+9.))*.65;
-  for(int k=0;k<4;k++){float f=float(k),sc=18.+f*22.;vec2 q=(o-vec2(0.,-.9))*rot(T*.0022)*sc+f*11.;vec2 id=floor(q),u=fract(q)-.5;float r=h2(id+f*31.);if(r<.80-.14*bn)continue;u-=.6*(vec2(h2(id+3.),h2(id+8.))-.5);float l=length(u);float b=pow(h2(id+6.),5.)*.9+.16;float tw=.72+.28*sin(T*(1.+r*3.)+r*70.);vec3 sc2=mix(vec3(.66,.78,1.),vec3(1.,.86,.66),h2(id+12.));c+=sc2*b*tw*(smoothstep(.10,0.,l)+.10*exp(-l*13.));}
-  float gs=min(.34,.30*a);vec2 gc=vec2(a>1.?.02*a:0.,.10);vec2 g=((o-gc)*rot(.06*sin(T*.05)))/gs;float ln=0.,gr=fract(T*.06)*14.;
-  for(int i=0;i<14;i++){vec2 A=G[E[i].x],B=G[E[i].y],d=B-A;vec2 n=normalize(d);vec2 A2=A+n*.05,B2=B-n*.05;d=B2-A2;float h=clamp(dot(g-A2,d)/dot(d,d),0.,1.);float l=length(g-A2-d*h);ln+=smoothstep(.0085,.002,l)*.55+exp(-l*38.)*.10;float tr=fract(T*.22-float(i)*.11);ln+=exp(-length(g-mix(A2,B2,tr))*46.)*.7;}
-  c+=vec3(1.,.82,.48)*ln*.8;
-  for(int i=0;i<15;i++){float b=i<2?1.6:i==2?1.2:.7;vec2 d=g-G[i];float l=length(d);float tw=.85+.15*sin(T*2.+float(i)*2.);vec3 sc=i==1?vec3(1.,.80,.52):i==0?vec3(.85,.92,1.):vec3(1.,.93,.80);c+=sc*tw*(smoothstep(.030*b,.012*b,l)+exp(-l*16./b)*.38+b*.35*exp(-abs(d.x)*110.)*exp(-abs(d.y)*12./b)+b*.35*exp(-abs(d.y)*110.)*exp(-abs(d.x)*12./b));}
-  for(int i=0;i<3;i++){float f=float(i),t=T/(7.+f*3.)+f*.37,id=floor(t),q=fract(t)*(7.+f*3.);if(q>1.3)continue;vec2 s=vec2((h1(id+f*9.)-.3)*a,.25+.25*h1(id+f*5.+2.)),n=normalize(vec2(-1.,-.45));vec2 d=p-s-n*q*.7;float x=dot(d,-n),y=abs(dot(d,vec2(-n.y,n.x)));c+=vec3(.85,.92,1.)*step(0.,x)*exp(-x*9.)*smoothstep(.0035,0.,y)*(1.-q/1.3)*1.5;}
-  for(int i=0;i<6;i++){float t=P[i].z;if(t<0.||t>1.6)continue;vec2 d=p-P[i].xy;float an=atan(d.y,d.x),l=length(d);c+=vec3(1.,.88,.6)*(exp(-l*26.)*(1.-t/1.6)+pow(.5+.5*cos(an*12.),24.)*exp(-pow((l-t*.16)*26.,2.))*(1.-t/1.6));}
-  float gy=p.y+.5-.03+S*.05;vec2 t1=gopuram(vec2(p.x+.40*a,gy),.062,.21),t2=gopuram(vec2(p.x-.42*a,gy),.050,.165),t3=gopuram(vec2(p.x+.25*a,gy),.034,.11);float gd=step(gy,.012+.016*ns(vec2(p.x*22.,1.))+.01*ns(vec2(p.x*80.,4.)));
-  c=mix(c,vec3(.02,.025,.06),max(gd,max(t1.x,max(t2.x,t3.x))));c+=vec3(1.,.62,.22)*(t1.y+t2.y+t3.y)*.75;O=vec4(c,1);}`,
-
-/* ---- an open peacock train ---- */
-mayil: `
-void main(){float a=R.x/R.y;vec2 p=(gl_FragCoord.xy-.5*R)/R.y;vec3 tp=taps(p,.45);p+=tp.xy*.02;float z0=clamp(.7/a,1.,1.65);p*=z0;a*=z0;vec2 o=p-vec2(0.,-.74*z0-S*.12);float r=length(o),th=atan(o.x,o.y);
-  vec3 c=mix(vec3(.01,.13,.14),vec3(.0,.035,.07),smoothstep(.3,1.5,r));c+=vec3(.0,.10,.07)*pow(abs(sin(th*70.+sin(r*9.)*1.2)),5.)*.6;
-  for(int k=11;k>=0;k--){float f=float(k),rk=.26+.125*f+.0045*f*f,n=10.+f*2.2,dt=3.14159/n;float sw=.014*sin(T*.7+f*.55+th*2.)+M.x*.02*(f/9.);float q=(th+sw)/dt+.5*mod(f,2.),id=floor(q+.5);float u=(q-id)*dt*rk,v=r-rk-.008*sin(T*.9+id*1.7+f);float s=.062+.0052*f;
-    vec2 e=vec2(u,v)/s;float body=smoothstep(1.12,.95,length(e*vec2(1.05,.80)-vec2(0.,-.10)));float st=smoothstep(.07,.02,abs(e.x))*step(e.y,-.4)*smoothstep(-6.,-.6,e.y);
-    float an=atan(e.x,e.y+1.6);float bar=.55+.45*sin(an*62.+e.y*2.5);float ph=T*.35+id*.9+f*.7+M.x*3.+M.y*2.;vec3 ir=.5+.5*cos(ph+e.y*1.6+vec3(0.,1.9,3.6));
-    vec3 fb=mix(vec3(.10,.34,.15),vec3(.52,.50,.12),bar)*(.45+.4*ir.g);fb=mix(fb,vec3(.02,.40,.36),.35+.25*ir.b);
-    float l=length(e*vec2(1.12,.92));vec3 ey=fb;ey=mix(ey,mix(vec3(.80,.52,.14),vec3(1.,.80,.34),bar),smoothstep(.80,.74,l));ey=mix(ey,mix(vec3(.16,.60,.22),vec3(.45,.80,.25),ir.r),smoothstep(.69,.64,l));ey=mix(ey,mix(vec3(.58,.26,.07),vec3(.85,.48,.16),bar),smoothstep(.60,.56,l));
-    float l2=length((e-vec2(0.,-.07))*vec2(1.05,1.));ey=mix(ey,mix(vec3(.0,.62,.72),vec3(.16,.90,.80),ir.b),smoothstep(.45,.40,l2));vec2 hz=e-vec2(0.,-.10);hz.y-=.13*exp(-hz.x*hz.x*45.)*smoothstep(.05,-.1,hz.y);float l3=length(hz*vec2(1.05,1.15));ey=mix(ey,mix(vec3(.05,.04,.34),vec3(.16,.16,.72),ir.r*.8),smoothstep(.31,.26,l3));
-    ey+=vec3(.5,.7,.6)*pow(max(0.,1.-length(e-vec2(.16*sin(ph),.22))*1.6),3.)*.45;float sh=smoothstep(1.7,.8,length(e*vec2(1.,.8)-vec2(0.,-.25)));c*=1.-.55*sh;c=mix(c,vec3(.75,.68,.35)*.6,st*.55);float dep=.50+.5*smoothstep(0.,6.,9.-f+2.);c=mix(c,ey*dep,body);}
-  c+=vec3(.5,.9,.7)*max(tp.z,0.)*.2;c*=1.-.30*smoothstep(.2,.8,length(p/vec2(a,1.)));c*=smoothstep(.02,.28,r)*.9+.1;O=vec4(pow(c,vec3(.94)),1);}`
+  c+=vec3(1.,.6,.2)*max(tp.z,0.)*.3;O=vec4(c*1.05,1);}`
 };
 
 /* ---------- engine ---------- */
@@ -218,7 +153,7 @@ const worlds = (() => {
 /* ---------- choosing a world ---------- */
 const madurai = () => { // the world that belongs to this hour in Madurai
   const h = (new Date().getUTCHours() + 5.5 + new Date().getUTCMinutes() / 60) % 24;
-  return h < 4.5 ? 'vinmeen' : h < 8 ? 'vaigai' : h < 15 ? 'kulam' : h < 18 ? 'pattu' : h < 21.5 ? 'deepam' : 'vinmeen';
+  return h < 4.5 ? 'deepam' : h < 11.5 ? 'vaigai' : h < 18 ? 'pattu' : 'deepam';
 };
 const store = { get: k => { try { return localStorage.getItem(k); } catch { return null; } }, set: (k, v) => { try { localStorage.setItem(k, v); } catch {} } };
 window.worldPick = [qs.get('w'), store.get('world')].find(w => WORLDS[w]) || 'auto';

@@ -8,10 +8,6 @@ html[data-w=vaigai]{--fg:#fff5ea;--hi:#ffdca6;--soft:#ffcdb4;--ink2:#4a1740;--pa
  --foil:linear-gradient(105deg,#fff8e6,#ffd493 24%,#ff9d6b 46%,#fff0cf 62%,#ffb877 82%,#fff3d6);--metal:linear-gradient(170deg,#fff0cf,#ffc57a 36%,#f58a52 70%,#ffcf94);--night:#43102f;
  --tint:#4a153e80;--tint2:#3a0f3acc;--edge:linear-gradient(135deg,#fff0d0,#ff9d6b 30%,#ffd8a055 50%,#ffb07a 78%,#fff0d0);--line2:#ffcf94;--sh:#2a0826b3;
  --paper:linear-gradient(150deg,#fffaf2f7,#ffeadcf2 60%,#fff3e0f7);--wash:#3a0f3a;--rad:34px;--door:linear-gradient(170deg,#3f123f66,#8a2a4a4d 55%,#e0703a40);--base:linear-gradient(#2b1650,#8a2a5e 35%,#f0646c 50%,#ffb35c 62%,#5a2350 64%,#2b1038)}
-html[data-w=kulam]{--fg:#0c3b34;--hi:#a3124f;--soft:#14564b;--ink2:#0c3b34;--pac:#b3185a;--pac2:#7a2478;
- --foil:linear-gradient(105deg,#a3124f,#d3266e 30%,#8c0f52 55%,#c22368 80%,#8f1150);--metal:linear-gradient(170deg,#e4407f,#c81f63 45%,#b01556);--night:#ffffff;
- --tint:#f3fff9b8;--tint2:#f3fff9ed;--edge:linear-gradient(135deg,#fff,#f59abd 30%,#ffffff99 52%,#6cc7ae 80%,#fff);--line2:#c81f63;--sh:#0f5a4a4d;
- --paper:linear-gradient(150deg,#fffffffa,#f2fff8f5 60%,#fff2f7fa);--wash:#eafff6;--rad:44px;--door:linear-gradient(170deg,#ffffff3d,#d9fff03d 55%,#ffd9e63d);--base:linear-gradient(#c5f0d8,#76ccbd)}
 html[data-w=pattu]{--fg:#fff3dc;--hi:#ffd97a;--soft:#ffc9a0;--ink2:#43060f;--pac:#a30d2d;--pac2:#7a3c00;
  --foil:linear-gradient(105deg,#fff3bd,#f2c04a 18%,#b97712 34%,#ffeda6 48%,#dfa02e 62%,#a8660c 78%,#ffe99a);--metal:linear-gradient(170deg,#ffeeb0,#eebb44 34%,#c98a1e 60%,#f5d470 80%,#b87814);--night:#43060f;
  --tint:#4f04179e;--tint2:#4f0417e0;--edge:repeating-linear-gradient(90deg,#f2c04a 0 9px,#8f5a0c 9px 11px,#ffe99a 11px 14px,#8f5a0c 14px 16px);--line2:#f2c04a;--sh:#1f0008cc;
@@ -20,14 +16,6 @@ html[data-w=deepam]{--fg:#fff0d8;--hi:#ffc766;--soft:#ffb98a;--ink2:#3a1608;--pa
  --foil:linear-gradient(105deg,#fff6d6,#ffc861 22%,#ff8f2e 44%,#fff0c0 58%,#ffb143 78%,#ffe6a8);--metal:linear-gradient(170deg,#fff0bd,#ffc04d 34%,#f28a1c 68%,#ffd27a);--night:#2b0d04;
  --tint:#1b0d1e8f;--tint2:#170a1ae6;--edge:linear-gradient(135deg,#ffe0a0,#e0741a 26%,#ffb14333 50%,#ff9a3a99 76%,#ffe6b0);--line2:#ffb143;--sh:#000000b3;
  --paper:linear-gradient(150deg,#fff9ecf8,#ffecccf5 60%,#fff5dff8);--wash:#0d0714;--rad:26px;--door:linear-gradient(170deg,#0d071480,#2b0f1559 60%,#7a300f40);--base:linear-gradient(#04040f,#150b22 50%,#4a1a14)}
-html[data-w=vinmeen]{--fg:#eaf0ff;--hi:#ffe2a6;--soft:#b8c8f5;--ink2:#10193d;--pac:#2b3fa0;--pac2:#5b3a9e;
- --foil:linear-gradient(105deg,#fff,#c9d6ff 25%,#8fa6ea 45%,#ffffff 58%,#bccbff 78%,#fff);--metal:linear-gradient(170deg,#fff,#d3defd 36%,#9fb3ee 70%,#e4ebff);--night:#0b1233;
- --tint:#0a123478;--tint2:#0a1230e6;--edge:linear-gradient(135deg,#ffffffd9,#8fa6ea66 26%,#ffffff1f 50%,#ffe2a666 76%,#ffffffb3);--line2:#b8c8f5;--sh:#00020fb3;
- --paper:linear-gradient(150deg,#fbfcfff9,#e9efffF5 60%,#fffaeef9);--wash:#04081c;--rad:18px;--door:linear-gradient(170deg,#05091f73,#101c4a40);--base:linear-gradient(#03061a,#0c1638 70%,#2a2542)}
-html[data-w=mayil]{--fg:#effff6;--hi:#f5dc78;--soft:#9ff0d4;--ink2:#03363a;--pac:#0a6a66;--pac2:#12459a;
- --foil:linear-gradient(105deg,#fffbd0,#e8cf58 22%,#4fd0a2 44%,#f6f3b0 58%,#e0bd45 76%,#9ff0c8);--metal:linear-gradient(120deg,#fff0a8,#e6c24a 30%,#48c79a 68%,#d9e880);--night:#03282c;
- --tint:#022d3699;--tint2:#02262ee6;--edge:linear-gradient(135deg,#f5dc78,#12b59a 26%,#1f74d8 50%,#12b59a 74%,#f5dc78);--line2:#e6c24a;--sh:#000e12cc;
- --paper:linear-gradient(150deg,#fbfff6f9,#e4fbf0f6 60%,#fdf8dcf9);--wash:#011b20;--rad:56px 12px;--door:linear-gradient(170deg,#01202673,#0a4a4a33);--base:radial-gradient(circle at 50% 110%,#12806a,#02343c 60%,#011820)}
 
 /* shared rules */
 :is(.W,#_) body{color:var(--fg)}
@@ -78,9 +66,11 @@ html.W{background:#111}
 :is(.W,#_) section>h2::after{background:linear-gradient(90deg,#0000,var(--line2),#0000) center/100% 2px no-repeat;height:18px;margin-top:.2rem}
 
 /* words that stand directly on a moving scene get a soft wash of the world's own colour */
-:is(.W,#_) :is(.brandside,.count,.share,.kolam-side,.paal-text,figcaption,section>h2){isolation:isolate}
-:is(.W,#_) :is(.brandside,.count,.share,.kolam-side,.paal-text,figcaption,.cards>h2,.welcome>h2,.family>h2)::before{content:"";position:absolute;z-index:-1;inset:-2.5rem -3rem;background:radial-gradient(closest-side,var(--wash) 35%,#0000);opacity:.78;pointer-events:none}
-:is(.W,#_) :is(.cards,.welcome,.family)>h2{width:max-content;max-width:100%;margin-inline:auto;background:none;-webkit-text-fill-color:var(--hi);color:var(--hi)}
+:is(.W,#_) :is(.brandside,.count,.share,.kolam-side,.paal-text,figcaption,section>h2,.family>.kutties){isolation:isolate}
+:is(.W,#_) :is(.brandside,.count,.share,.kolam-side,.paal-text,figcaption,.cards>h2,.welcome>h2,.family>h2,.family>.kutties)::before{content:"";position:absolute;z-index:-1;inset:-2.5rem -3rem;background:radial-gradient(closest-side,var(--wash) 35%,#0000);opacity:.78;pointer-events:none}
+:is(.W,#_) :is(.cards,.welcome,.family)>h2,:is(.W,#_) .family>.kutties{width:max-content;max-width:100%;margin-inline:auto;background:none;-webkit-text-fill-color:var(--hi);color:var(--hi)}
+:is(.W,#_) .family>.kutties{position:relative;margin-top:2.8rem}
+:is(.W,#_) .family>.kutties::after{content:"";display:block;width:min(240px,64vw);height:16px;margin:.2rem auto 0;background:linear-gradient(90deg,#0000,var(--line2),#0000) center/100% 2px no-repeat}
 figcaption,.share{position:relative}
 
 /* doors become coloured glass: the world is already alive behind them */
@@ -98,19 +88,13 @@ figcaption,.share{position:relative}
 [data-w=pattu] :is(.btn,.ico,.pick .p,.heat,.heat i){border-radius:4px}
 [data-w=pattu] :is(.glass:not(.top,.young li))::before{padding:7px}
 [data-w=pattu] .top.glass{border-radius:6px}
-[data-w=vinmeen] :is(.cn,.arcade),[data-w=kulam] :is(.cn,.arcade),[data-w=vaigai] .cn{display:none}
-[data-w=vinmeen] .stagebox.glass,[data-w=kulam] .stagebox.glass{padding-top:clamp(1.3rem,2.2vw,2.2rem)}
-[data-w=vinmeen] .scroll,[data-w=kulam] .scroll{padding-top:3rem}
-[data-w=vinmeen] .ico{border-radius:50%}
-[data-w=mayil] .ico{border-radius:50% 12px}
-[data-w=mayil] .btn{border-radius:26px 8px}
-[data-w=mayil] .cn{display:none}
+[data-w=vaigai] .cn{display:none}
 [data-w=vaigai] .hostcard.glass{border-radius:200px 200px 34px 34px;padding-top:3rem}
 [data-w=deepam] .nums>.glass{border-radius:50% 50% 26px 26px/36% 36% 26px 26px;padding-top:2rem}
 @media(min-width:1241px){
- [data-w=pattu] .hero,[data-w=vinmeen] .hero{grid-template:"card stage brand" 1fr "strip strip brand" auto/minmax(0,.8fr) minmax(0,1.95fr) minmax(0,1.02fr)}
- [data-w=pattu] .brandside,[data-w=vinmeen] .brandside{padding:0 0 0 1rem}
- [data-w=vaigai] .hero,[data-w=mayil] .hero{grid-template:"brand card stage" 1fr "brand strip strip" auto/minmax(0,1.02fr) minmax(0,.8fr) minmax(0,1.95fr)}
+ [data-w=pattu] .hero{grid-template:"card stage brand" 1fr "strip strip brand" auto/minmax(0,.8fr) minmax(0,1.95fr) minmax(0,1.02fr)}
+ [data-w=pattu] .brandside{padding:0 0 0 1rem}
+ [data-w=vaigai] .hero{grid-template:"brand card stage" 1fr "brand strip strip" auto/minmax(0,1.02fr) minmax(0,.8fr) minmax(0,1.95fr)}
 }
 
 /* ---------- choosing ---------- */
@@ -119,7 +103,7 @@ figcaption,.share{position:relative}
 .doorworlds img{width:100%;height:100%;object-fit:cover}
 .doorworlds span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 .doorworlds button:hover{transform:translateY(-4px) scale(1.12)}
-html[data-w=vaigai] .doorworlds [data-world=vaigai],html[data-w=kulam] .doorworlds [data-world=kulam],html[data-w=pattu] .doorworlds [data-world=pattu],html[data-w=deepam] .doorworlds [data-world=deepam],html[data-w=vinmeen] .doorworlds [data-world=vinmeen],html[data-w=mayil] .doorworlds [data-world=mayil],html[data-w=royal] .doorworlds [data-world=royal]{box-shadow:0 0 0 3px #fff,0 0 0 6px var(--line2,#f3d27c);transform:scale(1.08)}
+html[data-w=vaigai] .doorworlds [data-world=vaigai],html[data-w=pattu] .doorworlds [data-world=pattu],html[data-w=deepam] .doorworlds [data-world=deepam]{box-shadow:0 0 0 3px #fff,0 0 0 6px var(--line2,#f3d27c);transform:scale(1.08)}
 .dock #worldbtn{display:flex;align-items:center;gap:.6rem;padding:0 8px}
 .world-dot{display:block;width:32px;height:32px;border-radius:50%;background:center/cover;box-shadow:0 0 0 2px #fffc}
 .world-name{display:none}
@@ -127,7 +111,7 @@ html[data-w=vaigai] .doorworlds [data-world=vaigai],html[data-w=kulam] .doorworl
 .worlds:popover-open{animation:rise .45s cubic-bezier(.2,.8,.2,1)}
 @keyframes rise{from{opacity:0;transform:translateY(24px)}}
 .worlds h2{font-size:1.3rem;margin-bottom:.8rem;background:none;-webkit-text-fill-color:currentColor;color:inherit;filter:none}
-.worldlist{display:grid;grid-template-columns:repeat(4,1fr);gap:.7rem;margin:.8rem 0}
+.worldlist{display:grid;grid-template-columns:repeat(3,1fr);gap:.7rem;margin:.8rem 0}
 .worldlist button{padding:0;line-height:1.35;font-weight:600;font-size:.95rem;border-radius:14px}
 .worldlist img{width:100%;aspect-ratio:4/5;object-fit:cover;border-radius:14px;margin-bottom:.35rem;transition:transform .35s}
 .worldlist button:hover img{transform:translateY(-4px)}
@@ -184,7 +168,6 @@ html[data-w=vaigai] .doorworlds [data-world=vaigai],html[data-w=kulam] .doorworl
  :is(.W,#_) :is(.glass,.rsvp form):not(.pearl){-webkit-backdrop-filter:none;backdrop-filter:none;background:linear-gradient(140deg,#ffffff1a,#ffffff05),color-mix(in srgb,var(--tint2) 84%,#0000)}
  :is(.W,#_) .stagebox.glass{background:linear-gradient(140deg,#ffffff1a,#ffffff05),var(--tint)}
  [data-w=vaigai] .hostcard.glass{border-radius:34px;padding-top:2rem}
- [data-w=mayil]{--rad:38px 12px}
 }
 @media(max-width:420px){.dock>*{padding:0 7px}.dock .reply{padding:0 12px}}
 
