@@ -1,0 +1,194 @@
+/* Dress for each live world. Loads last. `:is(.W,#_)` only raises priority over the older files;
+   the palace world (royal) does not carry .W and keeps royal.css as it is. */
+.sky .world{position:absolute;inset:0;width:100%;height:100%;display:block}
+html:not(.W) .sky .world{display:none}
+:is(.W,#_) .sky>:not(.world){display:none}
+
+html[data-w=vaigai]{--fg:#fff5ea;--hi:#ffdca6;--soft:#ffcdb4;--ink2:#4a1740;--pac:#b3263e;--pac2:#7a1f5c;
+ --foil:linear-gradient(105deg,#fff8e6,#ffd493 24%,#ff9d6b 46%,#fff0cf 62%,#ffb877 82%,#fff3d6);--metal:linear-gradient(170deg,#fff0cf,#ffc57a 36%,#f58a52 70%,#ffcf94);--night:#43102f;
+ --tint:#4a153e80;--tint2:#3a0f3acc;--edge:linear-gradient(135deg,#fff0d0,#ff9d6b 30%,#ffd8a055 50%,#ffb07a 78%,#fff0d0);--line2:#ffcf94;--sh:#2a0826b3;
+ --paper:linear-gradient(150deg,#fffaf2f7,#ffeadcf2 60%,#fff3e0f7);--wash:#3a0f3a;--rad:34px;--door:linear-gradient(170deg,#3f123f66,#8a2a4a4d 55%,#e0703a40);--base:linear-gradient(#2b1650,#8a2a5e 35%,#f0646c 50%,#ffb35c 62%,#5a2350 64%,#2b1038)}
+html[data-w=kulam]{--fg:#0c3b34;--hi:#a3124f;--soft:#14564b;--ink2:#0c3b34;--pac:#b3185a;--pac2:#7a2478;
+ --foil:linear-gradient(105deg,#a3124f,#d3266e 30%,#8c0f52 55%,#c22368 80%,#8f1150);--metal:linear-gradient(170deg,#e4407f,#c81f63 45%,#b01556);--night:#ffffff;
+ --tint:#f3fff9b8;--tint2:#f3fff9ed;--edge:linear-gradient(135deg,#fff,#f59abd 30%,#ffffff99 52%,#6cc7ae 80%,#fff);--line2:#c81f63;--sh:#0f5a4a4d;
+ --paper:linear-gradient(150deg,#fffffffa,#f2fff8f5 60%,#fff2f7fa);--wash:#eafff6;--rad:44px;--door:linear-gradient(170deg,#ffffff3d,#d9fff03d 55%,#ffd9e63d);--base:linear-gradient(#c5f0d8,#76ccbd)}
+html[data-w=pattu]{--fg:#fff3dc;--hi:#ffd97a;--soft:#ffc9a0;--ink2:#43060f;--pac:#a30d2d;--pac2:#7a3c00;
+ --foil:linear-gradient(105deg,#fff3bd,#f2c04a 18%,#b97712 34%,#ffeda6 48%,#dfa02e 62%,#a8660c 78%,#ffe99a);--metal:linear-gradient(170deg,#ffeeb0,#eebb44 34%,#c98a1e 60%,#f5d470 80%,#b87814);--night:#43060f;
+ --tint:#4f04179e;--tint2:#4f0417e0;--edge:repeating-linear-gradient(90deg,#f2c04a 0 9px,#8f5a0c 9px 11px,#ffe99a 11px 14px,#8f5a0c 14px 16px);--line2:#f2c04a;--sh:#1f0008cc;
+ --paper:linear-gradient(150deg,#fffaeaf9,#fff1d2f7 60%,#fff8e4f9);--wash:#3d0212;--rad:5px;--door:linear-gradient(160deg,#5a041a73,#8f0f2a33 50%,#4a021a73);--base:linear-gradient(120deg,#8f0526,#c2301a 40%,#6d0a3a)}
+html[data-w=deepam]{--fg:#fff0d8;--hi:#ffc766;--soft:#ffb98a;--ink2:#3a1608;--pac:#b0430a;--pac2:#7a1a1a;
+ --foil:linear-gradient(105deg,#fff6d6,#ffc861 22%,#ff8f2e 44%,#fff0c0 58%,#ffb143 78%,#ffe6a8);--metal:linear-gradient(170deg,#fff0bd,#ffc04d 34%,#f28a1c 68%,#ffd27a);--night:#2b0d04;
+ --tint:#1b0d1e8f;--tint2:#170a1ae6;--edge:linear-gradient(135deg,#ffe0a0,#e0741a 26%,#ffb14333 50%,#ff9a3a99 76%,#ffe6b0);--line2:#ffb143;--sh:#000000b3;
+ --paper:linear-gradient(150deg,#fff9ecf8,#ffecccf5 60%,#fff5dff8);--wash:#0d0714;--rad:26px;--door:linear-gradient(170deg,#0d071480,#2b0f1559 60%,#7a300f40);--base:linear-gradient(#04040f,#150b22 50%,#4a1a14)}
+html[data-w=vinmeen]{--fg:#eaf0ff;--hi:#ffe2a6;--soft:#b8c8f5;--ink2:#10193d;--pac:#2b3fa0;--pac2:#5b3a9e;
+ --foil:linear-gradient(105deg,#fff,#c9d6ff 25%,#8fa6ea 45%,#ffffff 58%,#bccbff 78%,#fff);--metal:linear-gradient(170deg,#fff,#d3defd 36%,#9fb3ee 70%,#e4ebff);--night:#0b1233;
+ --tint:#0a123478;--tint2:#0a1230e6;--edge:linear-gradient(135deg,#ffffffd9,#8fa6ea66 26%,#ffffff1f 50%,#ffe2a666 76%,#ffffffb3);--line2:#b8c8f5;--sh:#00020fb3;
+ --paper:linear-gradient(150deg,#fbfcfff9,#e9efffF5 60%,#fffaeef9);--wash:#04081c;--rad:18px;--door:linear-gradient(170deg,#05091f73,#101c4a40);--base:linear-gradient(#03061a,#0c1638 70%,#2a2542)}
+html[data-w=mayil]{--fg:#effff6;--hi:#f5dc78;--soft:#9ff0d4;--ink2:#03363a;--pac:#0a6a66;--pac2:#12459a;
+ --foil:linear-gradient(105deg,#fffbd0,#e8cf58 22%,#4fd0a2 44%,#f6f3b0 58%,#e0bd45 76%,#9ff0c8);--metal:linear-gradient(120deg,#fff0a8,#e6c24a 30%,#48c79a 68%,#d9e880);--night:#03282c;
+ --tint:#022d3699;--tint2:#02262ee6;--edge:linear-gradient(135deg,#f5dc78,#12b59a 26%,#1f74d8 50%,#12b59a 74%,#f5dc78);--line2:#e6c24a;--sh:#000e12cc;
+ --paper:linear-gradient(150deg,#fbfff6f9,#e4fbf0f6 60%,#fdf8dcf9);--wash:#011b20;--rad:56px 12px;--door:linear-gradient(170deg,#01202673,#0a4a4a33);--base:radial-gradient(circle at 50% 110%,#12806a,#02343c 60%,#011820)}
+
+/* shared rules */
+:is(.W,#_) body{color:var(--fg)}
+html.W{background:#111}
+:is(.W,#_) .sky{background:var(--base)}
+:is(.W,#_) :is(.glass,.rsvp form){border-radius:var(--rad);color:var(--fg);background:linear-gradient(140deg,#ffffff26,#ffffff05 45%,#ffffff17),var(--tint);box-shadow:inset 0 1px 1px #ffffff80,0 26px 56px -14px var(--sh);-webkit-backdrop-filter:blur(14px) saturate(1.3);backdrop-filter:blur(14px) saturate(1.3)}
+:is(.W,#_) .glass::before{background:var(--edge)}
+:is(.W,#_) .glass:is(.pearl,.scroll){background:var(--paper);color:var(--ink2);-webkit-backdrop-filter:none;backdrop-filter:none}
+:is(.W,#_) .top.glass{border-radius:40px;background:var(--tint2)}
+:is(.W,#_) .young .glass{border-radius:40px}
+:is(.W,#_) .stagebox.glass{-webkit-backdrop-filter:none;backdrop-filter:none}
+:is(.W,#_) :is(h1,h2){filter:none}
+:is(.W,#_) .hero h1{filter:drop-shadow(0 2px 14px var(--wash))}
+:is(.W,#_) .pearl h2{background-image:linear-gradient(100deg,var(--pac),var(--pac2))}
+:is(.W,#_) .housename{background-image:linear-gradient(100deg,var(--pac),var(--pac2))}
+:is(.W,#_) :is(.thunai,.scroll strong){color:var(--pac)}
+:is(.W,#_) :is(.hosts,.plate .big,address,.when b,.remain b,.nums b,.step output,.brandside .jeyam,.lit-msg,.note,.arrived,figcaption b,.lamp-hint,.pot-hint){color:var(--hi)}
+:is(.W,#_) :is(.strip small,.plate h3){color:var(--soft)}
+:is(.W,#_) .nums b{text-shadow:none}
+:is(.W,#_) .plate .tel a{color:inherit}
+:is(.W,#_) .when,:is(.W,#_) .remain{background:color-mix(in srgb,var(--line2) 16%,#0000);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--line2) 65%,#0000);color:inherit;border-radius:min(20px,var(--rad))}
+:is(.W,#_) :is(.gold,.red){color:var(--night);background:var(--metal);box-shadow:inset 0 1px 1px #ffffffb3,0 12px 28px -8px var(--sh)}
+:is(.W,#_) :is(.line.light,.clear){color:var(--fg);background:#ffffff1a;box-shadow:inset 0 0 0 1.5px var(--line2)}
+:is(.W,#_) .pearl .line{color:var(--pac);box-shadow:inset 0 0 0 1.5px var(--pac)}
+:is(.W,#_) .top a{color:var(--fg)}
+:is(.W,#_) .top .brand{color:var(--hi)}
+:is(.W,#_) .top a.on{background:color-mix(in srgb,var(--line2) 22%,#0000);color:var(--hi);box-shadow:inset 0 0 0 1px var(--line2)}
+:is(.W,#_) .top .btn.gold,:is(.W,#_) .dock .reply{color:var(--night);background:var(--metal)}
+:is(.W,#_) .dock{background:var(--tint2);color:var(--fg);box-shadow:0 0 0 1.5px var(--line2),0 14px 34px var(--sh)}
+:is(.W,#_) .ico{background:color-mix(in srgb,var(--line2) 22%,var(--tint2));box-shadow:inset 0 0 0 1.5px var(--line2)}
+:is(.W,#_) .ico svg{stroke:var(--hi)}
+:is(.W,#_) :is(.god,.hero-art img){filter:drop-shadow(0 16px 20px var(--sh))}
+:is(.W,#_) :is(.kolam path){stroke:var(--line2)}
+:is(.W,#_) .court::before{background:radial-gradient(circle at 32% 45%,#ffb34a73,#0000 45%)}
+:is(.W,#_) .rod{background:var(--metal)}
+:is(.W,#_) .sheet{border-color:var(--line2);background:#fffdf6;color:var(--ink2);border-radius:min(24px,var(--rad))}
+:is(.W,#_) .month{background:linear-gradient(110deg,var(--pac),var(--pac2));color:#fff}
+:is(.W,#_) .num{background-image:linear-gradient(140deg,var(--pac),var(--pac2))}
+:is(.W,#_) :is(.foot,.facts dl,.facts dl>div){border-color:color-mix(in srgb,var(--pac) 45%,#0000)}
+:is(.W,#_) .facts dt{color:var(--pac2)}
+:is(.W,#_) :is(.fan button,.photo button){background:var(--metal);border-radius:min(22px,var(--rad));box-shadow:0 26px 50px -10px var(--sh)}
+:is(.W,#_) .plates li>div{color:var(--fg);border-radius:min(22px,var(--rad));background:linear-gradient(140deg,#ffffff2b,#ffffff08),var(--tint2);box-shadow:inset 0 0 0 1.5px var(--line2),0 18px 32px -12px var(--sh)}
+:is(.W,#_) .plates li.host>div{background:var(--metal);color:var(--night)}
+:is(.W,#_) .young .glass.pearl{color:var(--pac)}
+:is(.W,#_) :is(.rsvp,.mykolam) :is(input:not([type=radio]),textarea),:is(.W,#_) .pick .p{background:color-mix(in srgb,var(--wash) 72%,#0000);color:var(--fg);border-color:var(--line2)}
+:is(.W,#_) .pick input:checked+.p,:is(.W,#_) .step button{background:var(--metal);color:var(--night)}
+:is(.W,#_) :focus-visible{outline-color:var(--hi)}
+:is(.W,#_) section>h2::after{background:linear-gradient(90deg,#0000,var(--line2),#0000) center/100% 2px no-repeat;height:18px;margin-top:.2rem}
+
+/* words that stand directly on a moving scene get a soft wash of the world's own colour */
+:is(.W,#_) :is(.brandside,.count,.share,.kolam-side,.paal-text,figcaption,section>h2){isolation:isolate}
+:is(.W,#_) :is(.brandside,.count,.share,.kolam-side,.paal-text,figcaption,.cards>h2,.welcome>h2,.family>h2)::before{content:"";position:absolute;z-index:-1;inset:-2.5rem -3rem;background:radial-gradient(closest-side,var(--wash) 35%,#0000);opacity:.78;pointer-events:none}
+:is(.W,#_) :is(.cards,.welcome,.family)>h2{width:max-content;max-width:100%;margin-inline:auto;background:none;-webkit-text-fill-color:var(--hi);color:var(--hi)}
+figcaption,.share{position:relative}
+
+/* doors become coloured glass: the world is already alive behind them */
+:is(.W,#_) .leaf{background:linear-gradient(150deg,#ffffff26,#ffffff05 40%,#ffffff14),var(--door);box-shadow:inset 0 0 0 5px var(--tint2),inset 0 0 0 8px var(--line2),inset 0 0 90px var(--sh)}
+:is(.W,#_) .panel{border-radius:min(26px,var(--rad));background:#ffffff0d;box-shadow:inset 0 0 0 2px var(--line2),0 18px 40px -12px var(--sh)}
+:is(.W,#_) .panel svg path{fill:var(--line2);stroke:var(--line2);fill-opacity:.10}
+:is(.W,#_) .panel svg circle{stroke:var(--line2)}
+:is(.W,#_) .panel svg circle[fill^=url]{fill:var(--line2)}
+:is(.W,#_) .ring{border-color:var(--line2)}
+:is(.W,#_) .door-front::before{background:radial-gradient(ellipse 46% 56% at 50% 56%,var(--wash),color-mix(in srgb,var(--wash) 72%,#0000) 48%,#0000)}
+:is(.W,#_) :is(.door-line,.door-guest){color:var(--hi)}
+:is(.W,#_) .door-motion{color:var(--fg);box-shadow:inset 0 0 0 1px var(--line2)}
+
+/* each world also changes shape, not only colour */
+[data-w=pattu] :is(.btn,.ico,.pick .p,.heat,.heat i){border-radius:4px}
+[data-w=pattu] :is(.glass:not(.top,.young li))::before{padding:7px}
+[data-w=pattu] .top.glass{border-radius:6px}
+[data-w=vinmeen] :is(.cn,.arcade),[data-w=kulam] :is(.cn,.arcade),[data-w=vaigai] .cn{display:none}
+[data-w=vinmeen] .stagebox.glass,[data-w=kulam] .stagebox.glass{padding-top:clamp(1.3rem,2.2vw,2.2rem)}
+[data-w=vinmeen] .scroll,[data-w=kulam] .scroll{padding-top:3rem}
+[data-w=vinmeen] .ico{border-radius:50%}
+[data-w=mayil] .ico{border-radius:50% 12px}
+[data-w=mayil] .btn{border-radius:26px 8px}
+[data-w=mayil] .cn{display:none}
+[data-w=vaigai] .hostcard.glass{border-radius:200px 200px 34px 34px;padding-top:3rem}
+[data-w=deepam] .nums>.glass{border-radius:50% 50% 26px 26px/36% 36% 26px 26px;padding-top:2rem}
+@media(min-width:1241px){
+ [data-w=pattu] .hero,[data-w=vinmeen] .hero{grid-template:"card stage brand" 1fr "strip strip brand" auto/minmax(0,.8fr) minmax(0,1.95fr) minmax(0,1.02fr)}
+ [data-w=pattu] .brandside,[data-w=vinmeen] .brandside{padding:0 0 0 1rem}
+ [data-w=vaigai] .hero,[data-w=mayil] .hero{grid-template:"brand card stage" 1fr "brand strip strip" auto/minmax(0,1.02fr) minmax(0,.8fr) minmax(0,1.95fr)}
+}
+
+/* ---------- choosing ---------- */
+.doorworlds{display:flex;justify-content:center;gap:clamp(5px,1vw,12px);margin-top:.2rem}
+.doorworlds button{width:clamp(40px,4.6vw,58px);aspect-ratio:1;border-radius:50%;padding:0;overflow:hidden;box-shadow:0 0 0 2px #fff9,0 6px 14px #0006;transition:transform .3s}
+.doorworlds img{width:100%;height:100%;object-fit:cover}
+.doorworlds span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.doorworlds button:hover{transform:translateY(-4px) scale(1.12)}
+html[data-w=vaigai] .doorworlds [data-world=vaigai],html[data-w=kulam] .doorworlds [data-world=kulam],html[data-w=pattu] .doorworlds [data-world=pattu],html[data-w=deepam] .doorworlds [data-world=deepam],html[data-w=vinmeen] .doorworlds [data-world=vinmeen],html[data-w=mayil] .doorworlds [data-world=mayil],html[data-w=royal] .doorworlds [data-world=royal]{box-shadow:0 0 0 3px #fff,0 0 0 6px var(--line2,#f3d27c);transform:scale(1.08)}
+.dock #worldbtn{display:flex;align-items:center;gap:.6rem;padding:0 8px}
+.world-dot{display:block;width:32px;height:32px;border-radius:50%;background:center/cover;box-shadow:0 0 0 2px #fffc}
+.world-name{display:none}
+.worlds{position:fixed;inset:auto 20px 92px auto;margin:0;width:min(560px,calc(100vw - 24px));max-height:calc(100dvh - 120px);overflow:auto;padding:1.3rem;border:0;border-radius:26px;color:var(--fg,#fff);background:var(--tint2,#240a4ff2);box-shadow:0 0 0 1.5px var(--line2,#e3b552),0 30px 70px #000a}
+.worlds:popover-open{animation:rise .45s cubic-bezier(.2,.8,.2,1)}
+@keyframes rise{from{opacity:0;transform:translateY(24px)}}
+.worlds h2{font-size:1.3rem;margin-bottom:.8rem;background:none;-webkit-text-fill-color:currentColor;color:inherit;filter:none}
+.worldlist{display:grid;grid-template-columns:repeat(4,1fr);gap:.7rem;margin:.8rem 0}
+.worldlist button{padding:0;line-height:1.35;font-weight:600;font-size:.95rem;border-radius:14px}
+.worldlist img{width:100%;aspect-ratio:4/5;object-fit:cover;border-radius:14px;margin-bottom:.35rem;transition:transform .35s}
+.worldlist button:hover img{transform:translateY(-4px)}
+.worldlist [aria-pressed=true] img{box-shadow:0 0 0 3px var(--tint2,#240a4f),0 0 0 6px var(--line2,#f3d27c)}
+.auto,.move{display:flex;width:100%;align-items:center;gap:.2rem 1rem;flex-wrap:wrap;text-align:left;padding:.7rem 1rem;min-height:50px;border-radius:14px;background:#ffffff1a;line-height:1.4}
+.auto b{font-weight:700}
+.auto[aria-pressed=true]{box-shadow:inset 0 0 0 2px var(--line2,#f3d27c)}
+.move{justify-content:space-between;font-weight:600}
+.move i{width:50px;height:28px;border-radius:20px;background:#8888;position:relative;transition:background .3s}
+.move i::after{content:"";position:absolute;width:22px;height:22px;border-radius:50%;left:3px;top:3px;background:#fff;transition:translate .3s;box-shadow:0 1px 4px #0006}
+.move[aria-checked=true] i{background:var(--line2,#e3b552)}
+.move[aria-checked=true] i::after{translate:22px 0}
+::view-transition-old(root),::view-transition-new(root){animation:none;mix-blend-mode:normal}
+::view-transition-old(root){z-index:0}::view-transition-new(root){z-index:1}
+.turning{scroll-behavior:auto}
+
+/* ---------- boiling the milk ---------- */
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.paal{display:grid;grid-template-columns:minmax(0,480px) minmax(0,470px);justify-content:center;align-items:center;gap:clamp(1.5rem,5vw,5rem)}
+.pot{width:100%;max-width:480px;padding:0;justify-self:center;touch-action:pan-y;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:#0000;border-radius:40px}
+.pot canvas{display:block;width:100%;pointer-events:none}
+.paal-text p{margin-top:.8rem;font-size:1.12rem}
+.paal-text .pot-hint{font-weight:700}
+.heat{height:14px;border-radius:14px;margin-top:.9rem;overflow:hidden;background:#0004;box-shadow:inset 0 0 0 1px var(--line2,#f3d27c)}
+.heat i{display:block;height:100%;border-radius:14px;transform-origin:0 50%;transform:scaleX(0);background:linear-gradient(90deg,#ffd45e,#ff8a1e,#f2402a)}
+.paal-text .pongal{font:800 clamp(1.25rem,2.6vw,1.65rem)/1.5 var(--disp);min-height:3em;color:var(--hi,#ffe9a3)}
+
+/* ---------- the guest's kolam ---------- */
+.mykolam{display:grid;grid-template-columns:minmax(0,560px) minmax(0,440px);justify-content:center;align-items:center;gap:clamp(2rem,5vw,5rem)}
+.floor{position:relative;width:100%;aspect-ratio:1;border-radius:50%;overflow:hidden;box-shadow:0 0 0 6px var(--line2,#e3b552),0 30px 60px -10px var(--sh,#0d0224cc)}
+.floor canvas{position:absolute;inset:0;width:100%;height:100%}
+#ink{touch-action:none;cursor:crosshair}
+.kolam-side>p{margin-top:.7rem;font-size:1.12rem}
+.powders{display:flex;gap:.8rem;margin:1.2rem 0}
+.powders button{width:46px;height:46px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff9,#0000 55%),var(--c);box-shadow:0 0 0 2px #0003,0 5px 12px #0005}
+.powders [aria-pressed=true]{box-shadow:0 0 0 3px var(--wash,#2a0a45),0 0 0 6px var(--line2,#f3d27c)}
+.mykolam label{display:block;font-weight:600;margin:1.2rem 0 .35rem}
+.mykolam input{width:100%;min-height:50px;padding:.6rem .9rem;border-radius:14px;border:1px solid #f3d27c99;background:#1e1b4b8c;color:#fff}
+.mykolam .gold{width:100%;margin-top:1rem}
+
+@media(min-width:901px){.world-name{display:block;font-size:1rem;padding-right:.5rem}.dock{bottom:18px}}
+@media(max-width:820px){
+ .paal,.mykolam{grid-template-columns:minmax(0,1fr)}
+ .paal-text,.kolam-side{text-align:center;position:relative}
+ .powders,.kolam-side .row{justify-content:center}
+ .kolam-side label{text-align:left}
+ .pot{max-width:340px}
+ .floor{max-width:430px;margin:auto}
+ .worlds{inset:auto 12px 80px 12px;width:auto;padding:1rem}
+ .worldlist{gap:.55rem}.worldlist button{font-size:.86rem}
+ .door-front{padding-top:110px;gap:.8rem}
+ .door-logo{width:min(58vw,32vh,300px)}
+ /* blurring a moving picture is the costliest thing on a phone, so panels are tinted instead */
+ :is(.W,#_) :is(.glass,.rsvp form):not(.pearl){-webkit-backdrop-filter:none;backdrop-filter:none;background:linear-gradient(140deg,#ffffff1a,#ffffff05),color-mix(in srgb,var(--tint2) 84%,#0000)}
+ :is(.W,#_) .stagebox.glass{background:linear-gradient(140deg,#ffffff1a,#ffffff05),var(--tint)}
+ [data-w=vaigai] .hostcard.glass{border-radius:34px;padding-top:2rem}
+ [data-w=mayil]{--rad:38px 12px}
+}
+@media(max-width:420px){.dock>*{padding:0 7px}.dock .reply{padding:0 12px}}
+
+:is(.W,#_) section{color:inherit}
+:is(.W,#_) :is(.brandside,.count,.share,.kolam-side,.paal-text,figcaption)::before{opacity:.94;inset:-3.5rem -4.5rem}
+.busy{animation:busy .7s ease-in-out infinite alternate}
+@keyframes busy{to{opacity:.45}}

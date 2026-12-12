@@ -1,0 +1,134 @@
+/* Royal palace layer: gold foil, arches, carved corners. Loads after theme.css.
+   To go back, see the backup-glass-design folder. */
+:root{--foil:linear-gradient(105deg,#fff6cf 0%,#f3cf72 18%,#c98d2b 34%,#fff3c0 48%,#e6b552 62%,#b9791d 78%,#ffeeb0 100%);
+--metal:linear-gradient(170deg,#fff5cd,#efc865 32%,#d29a36 56%,#f6dc8e 78%,#bd852a);--gold:#f3d27c;--night:#2a0a45;
+--disp:SerifT,"Nirmala UI",serif}
+
+/* jewel-toned sky with a slow gold mandala */
+html{background:#2c0f5e}
+.sky{background:linear-gradient(125deg,#7a0f4f 0%,#4c1389 36%,#26268f 66%,#0a4f78 100%)}
+.sky i:nth-child(1){--c:#e0318fb3}
+.sky i:nth-child(2){--c:#0fa3c49e}
+.sky i:nth-child(3){--c:#2f55dfb3}
+.sky i:nth-child(4){--c:#8b2fe0b3}
+.sky .mandala{position:absolute;left:50%;top:50%;width:min(150vmin,1250px);height:min(150vmin,1250px);translate:-50% -50%;transform:rotate(calc(var(--sp,0)*-160deg));opacity:.26;animation:spin 240s linear infinite;margin:0}
+.mandala svg{width:100%;height:100%;max-width:none}
+
+/* headings in foil */
+h1,h2,h3,.big,.housename,.hosts,.week,address{font-weight:800}
+html .hero h1{font-size:clamp(2.2rem,2.95vw,3.05rem);line-height:1.3;filter:drop-shadow(0 2px 0 #4a1a06) drop-shadow(0 8px 18px #12022ecc)}
+h1 span:nth-child(n),h2,.share h2,.rsvp form h2,figcaption b,.court h2,.welcome>h2{background:var(--foil) 0 0/240% 100%;-webkit-background-clip:text;background-clip:text;color:#0000;-webkit-text-fill-color:#0000}
+h1 span:nth-child(n){animation:foil 7s ease-in-out infinite alternate}
+h1 span:nth-child(2){animation-delay:-1.2s}
+h1 span:nth-child(3){animation-delay:-2.4s}
+@keyframes foil{to{background-position:100% 0}}
+section h2{text-shadow:none;filter:drop-shadow(0 2px 8px #12022e99)}
+.pearl h2,.scroll h2{background:linear-gradient(100deg,#8a0f4d,#5b1a94);-webkit-background-clip:text;background-clip:text;filter:none}
+section>h2::after{content:"";display:block;width:min(300px,78vw);height:40px;margin:.5rem auto 0;background:var(--lotus) center/contain no-repeat}
+
+/* panels: deep jewel glass, double gold rim */
+.glass,.welcome .glass,.rsvp form{background:linear-gradient(140deg,#ffffff2b,#ffffff0a 45%,#ffffff1a),#1d0a4a75;box-shadow:inset 0 1px 1px #ffffff8c,inset 0 0 0 7px #0000,inset 0 0 0 8px #f3d27c40,0 26px 56px -14px #0d0224cc}
+.glass::before{padding:2px;background:linear-gradient(135deg,#fff3c0,#c98d2b 22%,#f3d27c66 42%,#fff0b5 58%,#b9791d 80%,#ffe9a3)}
+.glass::after{background:radial-gradient(380px circle at var(--mx) var(--my),#ffe7a552,#0000 70%)}
+.glass.pearl,.scroll.glass{background:linear-gradient(140deg,#fffdf4f5,#fdf3ffe3 55%,#fff6dff2);box-shadow:inset 0 0 0 7px #0000,inset 0 0 0 8px #c98d2b73,0 28px 64px -16px #0d0224cc}
+.glass.pearl::before{background:var(--foil)}
+.stagebox.glass{background:linear-gradient(140deg,#ffffff2e,#ffffff0a 45%,#ffffff1f),#1d0a4a59;padding-top:4.3rem}
+.top.glass,.young .glass,.nums>.glass,.strip.glass{box-shadow:inset 0 1px 1px #ffffff8c,0 18px 40px -12px #0d0224cc}
+
+/* palace arcade along the top of the two main panels, and quarter-lotus corners */
+.arcade{position:absolute;inset:0;border-radius:inherit;overflow:hidden;pointer-events:none}
+.arcade::before{content:"";position:absolute;left:2px;right:2px;top:2px;height:58px;background:var(--arch) 50% 0/auto 100% repeat-x;filter:drop-shadow(0 5px 5px #12022e80)}
+.scroll{padding-top:5.4rem}
+.cn{position:absolute;width:66px;height:66px;background:var(--corner) center/contain no-repeat;pointer-events:none;filter:drop-shadow(0 2px 3px #12022e66)}
+.cn.a{left:6px;top:6px}.cn.b{right:6px;top:6px;transform:scaleX(-1)}.cn.c{left:6px;bottom:6px;transform:scaleY(-1)}.cn.d{right:6px;bottom:6px;transform:scale(-1)}
+.plate .cn{width:48px;height:48px}
+.plate{padding-left:clamp(1.7rem,3.4vw,2.6rem)}
+
+/* buttons */
+.gold,.red,form .red{background:var(--metal);color:var(--night);font-weight:700;position:relative;overflow:hidden;box-shadow:inset 0 1px 1px #fff,0 0 0 1px #7d5012,0 12px 28px -8px #0d0224}
+:is(.gold,.red)::after{content:"";position:absolute;top:-20%;bottom:-20%;left:-60%;width:34%;background:linear-gradient(90deg,#0000,#ffffff8c,#0000);transform:skewX(-22deg);animation:sheen 4.5s ease-in-out infinite}
+@keyframes sheen{0%,55%{left:-60%}90%,100%{left:130%}}
+.dl.btn{position:absolute}
+.line.light,.clear{color:#fff3c9;box-shadow:inset 0 0 0 1.5px #f3d27c;background:#ffffff14}
+.pearl .line{color:#5b1a94;box-shadow:inset 0 0 0 1.5px #b9791d}
+:focus-visible{outline-color:#ffe9a3}
+
+/* doors: royal panes with gold lotuses */
+.leaf{background:linear-gradient(150deg,#ffffff33,#ffffff0a 40%,#ffffff1f),linear-gradient(160deg,#8f1260,#4c1389 55%,#1f3b9c);box-shadow:inset 0 0 0 5px #1d0a36,inset 0 0 0 8px #d9a441,inset 0 0 100px #0d022480}
+.right{background:linear-gradient(210deg,#ffffff33,#ffffff0a 40%,#ffffff1f),linear-gradient(200deg,#8f1260,#4c1389 55%,#1f3b9c)}
+.panel{box-shadow:inset 0 0 0 2px #e3b552,inset 0 0 0 9px #0000,inset 0 0 0 10px #f3d27c59,0 18px 40px -12px #0d0224b3}
+.panel svg{opacity:.95}
+.panel svg path{fill:#f0c25e;stroke:#ffe6a0;fill-opacity:.2}
+.panel svg circle{stroke:#f0c25e}
+.panel svg circle[fill^=url]{fill:#ffe39a}
+.ring{border-color:#f0c25e;box-shadow:0 10px 20px #0d0224b3,inset 0 0 0 2px #fff3c0}
+.door-front::before{background:radial-gradient(ellipse 58% 60% at 50% 55%,#1a0533f2,#240a4fb3 55%,#0000)}
+.door-line{font-weight:700;color:#fff3c9}
+.doors::before{content:"";position:absolute;inset:0;opacity:0;background:radial-gradient(circle at 50% 50%,#fffbe6,#ffd977 24%,#ffb84066 46%,#0000 72%)}
+.doors.opened::before{animation:burst 2.8s ease-out both}
+@keyframes burst{0%{opacity:0;transform:scale(.3)}35%{opacity:1}100%{opacity:0;transform:scale(1.9)}}
+@keyframes glow{50%{box-shadow:inset 0 1px 1px #fff,0 0 0 1px #7d5012,0 0 46px #ffd977}}
+#sparks{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:101}
+
+/* navigation */
+.top a:hover{background:#f3d27c33}
+.top a.on{background:#f3d27c2e;color:#ffe9a3;box-shadow:inset 0 0 0 1px #f3d27c99}
+.top .brand{font-family:var(--disp);color:#ffe9a3}
+.top .btn.gold{color:var(--night);background:var(--metal)}
+.dock{background:linear-gradient(140deg,#ffffff2e,#ffffff0a),#240a4fd9;box-shadow:inset 0 1px 1px #ffffff80,0 0 0 1.5px #e3b552,0 14px 34px #0d0224b3;color:#ffe9a3}
+.dock .reply{color:var(--night);background:var(--metal);font-weight:700}
+
+/* hero details */
+.brandside .jeyam,.hosts,.plate .big,address{color:#ffe9a3}
+.ico{background:linear-gradient(140deg,#ffffff4d,#ffffff0f),var(--t);box-shadow:inset 0 0 0 1.5px #f3d27c,0 10px 22px -6px #0d0224b3}
+.ico svg{stroke:#fff3c9}
+.when,.remain{background:linear-gradient(130deg,#f3d27c38,#ffffff14);box-shadow:inset 0 0 0 1px #f3d27c99}
+.when b,.remain b,.nums b{color:#ffe9a3;font-family:Rozha,var(--disp);font-weight:400}
+.strip small,.plate h3{color:#ffd9ec}
+.hero-art img{filter:drop-shadow(0 0 38px #ffd977a6) drop-shadow(0 20px 26px #0d0224b3)}
+.hostcard{padding-block:2rem}
+
+/* sections */
+.thunai,.scroll strong{color:#5b1a94}
+.housename{background:linear-gradient(100deg,#8a0f4d,#b9791d 50%,#5b1a94);-webkit-background-clip:text;background-clip:text}
+.letter .hang{inset:0}
+.letter .hang svg:nth-child(n){width:64px;visibility:visible}
+.kolam path{stroke:#ffdf8f}
+.kolam{opacity:.42}
+.nums b{text-shadow:0 0 26px #ffd977b3}
+.rod{background:var(--metal);border-radius:8px}
+.sheet{border-color:#d9a441;background:linear-gradient(160deg,#fffdf4,#fff 50%,#fdf3ff)}
+.sheet.main{box-shadow:0 8px 0 -3px #f3dfa6,0 16px 0 -7px #d9a441,0 34px 50px #0d0224b3}
+.month{background:linear-gradient(110deg,#8f1260,#5b1a94 60%,#26268f);color:#ffe9a3}
+.num{font-family:Rozha,var(--disp);font-weight:400;background:linear-gradient(140deg,#a3125c,#5b1a94 60%,#26268f);-webkit-background-clip:text;background-clip:text}
+.foot,.facts dl,.facts dl>div{border-color:#c98d2b80}
+.fan button,.photo button{background:var(--metal);box-shadow:inset 0 1px 1px #fff,inset 0 0 0 1px #7d5012,0 26px 50px -10px #0d0224e6}
+.pick input:checked+.p{background:var(--metal);color:var(--night);border-color:#fff3c0}
+.rsvp :is(input:not([type=radio]),textarea),.pick .p{border-color:#f3d27c99}
+.step button{background:var(--metal);color:var(--night)}
+.step output{color:#ffe9a3;font-family:Rozha,var(--disp);font-weight:400}
+.plates li>div{font-weight:700;color:#fff6dc;background:linear-gradient(140deg,#ffffff33,#ffffff0a 50%,#ffffff1f),var(--t,#8f126080);box-shadow:inset 0 0 0 1.5px #e3b552,inset 0 0 0 6px #0000,inset 0 0 0 7px #f3d27c47,0 18px 32px -12px #0d0224cc}
+.plates li:nth-child(3n+2){--t:#5b1a9480}
+.plates li:nth-child(3n){--t:#1f3b9c80}
+.plates li.host>div{background:var(--metal);color:var(--night);box-shadow:inset 0 0 0 4px #0000,inset 0 0 0 5px #7d501299,0 0 40px #ffd97780}
+.js .plates li{opacity:0;translate:0 26px;transition:opacity .7s,translate .8s cubic-bezier(.2,.8,.2,1);transition-delay:calc(var(--i)*70ms)}
+.js .plates.in li{opacity:1;translate:none}
+.young .glass.pearl{color:#4a1577;font-family:var(--disp);font-weight:700}
+dialog{background:linear-gradient(140deg,#3d0a33f7,#1d0a4afa 50%,#0a2c52f7)}
+dialog>button{background:var(--metal);color:var(--night)}
+
+@media(max-width:1240px){html .hero h1{font-size:clamp(2.3rem,5.6vw,4rem)}}
+@media(max-width:1000px){.letter .hang{display:none}}
+@media(max-width:820px){
+ html .hero h1{font-size:clamp(1.9rem,10vw,4.4rem)}
+ .stagebox.glass{padding-top:4.2rem}
+ .scroll{padding-top:4.8rem}
+ .cn{width:50px;height:50px}
+ .arcade::before{height:46px}
+ .sky .mandala{opacity:.2}
+}
+@media(max-width:820px){
+ :is(.facts,#form) .cn:not(.b){display:none}
+ .plates li>div{font-size:clamp(.8rem,3.75vw,1.1rem);padding-inline:.6rem}
+ .plates li>div span{white-space:nowrap}
+}
