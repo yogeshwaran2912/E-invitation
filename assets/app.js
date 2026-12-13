@@ -210,6 +210,39 @@ $('#lamp').onclick = () => {
   setTimeout(() => petals(40), 900); fireworks(4, 1300);
 };
 
+/* ---------- auto-typing hints ---------- */
+{
+  const seg = typeof Intl !== 'undefined' && Intl.Segmenter ? new Intl.Segmenter('ta', { granularity: 'grapheme' }) : null;
+  const graphemes = s => seg ? [...seg.segment(s)].map(x => x.segment) : [...s];
+  $$('[data-type]').forEach(el => {
+    const text = el.dataset.type, chars = graphemes(text), box = $('span', el) || el;
+    let timer = 0, i = 0, on = false;
+    const hidden = () => el.style.visibility === 'hidden' || el.closest('.court.lit');
+    const stop = () => { clearTimeout(timer); el.classList.remove('typing'); };
+    const step = () => {
+      if (hidden() || !on) return stop();
+      if (i <= chars.length) {
+        box.textContent = chars.slice(0, i++).join('');
+        timer = setTimeout(step, 58);
+      } else {
+        el.classList.remove('typing');
+        timer = setTimeout(() => { if (on && !hidden()) start(); }, 3200);
+      }
+    };
+    const start = () => {
+      stop();
+      if (hidden()) return;
+      if (calm()) { box.textContent = text; return; }
+      i = 0; box.textContent = ''; el.classList.add('typing');
+      timer = setTimeout(step, 220);
+    };
+    new IntersectionObserver(([e]) => {
+      on = e.isIntersecting;
+      if (on) start(); else stop();
+    }, { threshold: .25 }).observe(el.closest('section') || el);
+  });
+}
+
 /* ---------- countdown ---------- */
 const T0 = +new Date(CONFIG.start);
 function count() {

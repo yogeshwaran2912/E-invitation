@@ -115,7 +115,7 @@ h1 span:nth-child(3){--g:linear-gradient(100deg,#fff,#b6f3ff 55%,#5fe3fa)}
 .court h2,.arrived{color:#fff}
 .kolam{overflow:hidden;opacity:.34;-webkit-mask:linear-gradient(#0000,#000 18% 82%,#0000);mask:linear-gradient(#0000,#000 18% 82%,#0000)}
 .nums b{font:700 clamp(2.1rem,5.4vw,4rem)/1.1 var(--disp);text-shadow:0 0 26px #f9a8d4}
-.lamp-hint{font-size:1.1rem}
+.lamp-hint,.pot-hint{font-size:clamp(1.22rem,2vw,1.5rem)}
 
 /* ---------- calendar ---------- */
 .day,.court,.cards{overflow:hidden;overflow:clip}

@@ -80,7 +80,14 @@ html,body{overflow-x:clip;max-width:100%}
  /* letter: the gods stand together above it */
  .letter{gap:1rem}.god{max-height:230px}.scroll p{font-size:1.04rem}
  .scroll{padding-inline:1.15rem}
- .lamp-hint{white-space:nowrap;margin-inline:-60px;font-size:1.15rem;filter:drop-shadow(0 0 6px var(--wash,#1a0533)) drop-shadow(0 0 12px var(--wash,#1a0533))}
+ .lamp-hint,.pot-hint{white-space:nowrap;margin-inline:-70px;font-size:clamp(1.18rem,4.7vw,1.46rem);font-weight:800;filter:drop-shadow(0 0 6px var(--wash,#1a0533)) drop-shadow(0 0 12px var(--wash,#1a0533))}
+ .pot-hint{margin-inline:-30px;margin-bottom:-.4rem}
+ /* gentle one-by-one scrolling on phones */
+ html:not(.calm,.turning){scroll-snap-type:y mandatory;scroll-behavior:smooth}
+ main>section{scroll-snap-align:start;scroll-snap-stop:always}
+ .court,.paal,.cards,.photo{min-height:100svh;align-content:center}
+ .court,.paal{padding-block:2.4rem 5.5rem}
+ .letter .scroll,.letter .krishna,.day .facts,.welcome .plate,.welcome .place,.rsvp .share,#couples>li:nth-child(4n+1),.kutties,.young>li:nth-child(4n+1){scroll-snap-align:start}
 
  /* family */
  .plates{display:grid;grid-template-columns:1fr 1fr;gap:.75rem}
@@ -92,7 +99,7 @@ html,body{overflow-x:clip;max-width:100%}
  :is(.js,#_) .young li{padding:.2rem .4rem .9rem}
  .young li:last-child:nth-child(odd){grid-column:1/-1}
  .plates li>div span{font-size:clamp(.86rem,3.7vw,1.15rem)}
- .photo{padding-top:150px;padding-bottom:2rem}
+ .photo{display:grid;padding-top:150px;padding-bottom:5.5rem}
 
  /* tab bar, as in an app */
  .dock,.shut .dock{left:10px;right:10px;width:auto;bottom:max(10px,env(safe-area-inset-bottom));display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:2px;padding:6px;border-radius:24px;transform:none}

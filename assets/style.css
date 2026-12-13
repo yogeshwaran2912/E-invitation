@@ -108,10 +108,10 @@ html h1{font-weight:900;line-height:1.28}
 .lamp{position:relative;width:clamp(190px,24vw,300px);flex:none;color:var(--zari-hi)}
 .lamp .fl{opacity:0;transition:opacity .5s}
 .lamp .fl.on{opacity:1}
-.lamp-hint{display:block;margin-top:.6rem;font-weight:600}
+.lamp-hint,.pot-hint{display:block;margin-bottom:.7rem;font:700 clamp(1.2rem,2vw,1.48rem)/1.45 var(--disp);min-height:1.5em}
+.lamp-hint.typing span::after,.pot-hint.typing span::after{content:"|";display:inline-block;margin-left:2px;font-weight:400;animation:blink .7s steps(1) infinite}
+@keyframes blink{50%{opacity:0}}
 .court.lit .lamp-hint{visibility:hidden}
-.court:not(.lit) .lamp-hint{animation:pulse 2s infinite}
-@keyframes pulse{50%{opacity:.6}}
 .count{position:relative;max-width:620px}
 .nums{display:grid;grid-template-columns:repeat(4,1fr);margin-top:1.6rem;border-block:1px solid #e9c56888}
 .nums>div{text-align:center;padding:1.2rem .3rem}
