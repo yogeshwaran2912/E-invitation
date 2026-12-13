@@ -23,7 +23,7 @@ const COUPLES = [
   ['பாலாஜி', 'பிரியதர்ஷினி']
 ];
 const SINGLES = [
-  'கணேஷ்', 'கார்த்திக்', 'சுவேதா', 'யோகேஸ்வரன்',
+  'கணேஷ்', 'கார்த்திக்', 'சுவேதா', 'யோகேஸ் வரன்',
   'சாரு ஹர்ஷினி', 'கமலேஷ்', 'ஜெய்ஷ்னவி', 'அமோகா',
   'சந்தோஷ்', 'விஷ்வா', 'லோக பிரசன்னா',
   { title: 'குட்டீஸ்' },
@@ -157,47 +157,26 @@ const petals = (() => {
   };
 })();
 
-/* ---------- music: tanpura and veena, synthesised here (no audio file) ---------- */
+/* ---------- background music ---------- */
 const music = (() => {
-  let ac, out, timer, next = 0, step = 0, on = false;
-  const SA = 146.83, N = { S: 1, s: 2 };
-  const raga = ([R, G, P, Ni]) => Object.assign(N, { R, G, P, N: Ni, r: R * 2, g: G * 2, n: Ni / 2 }); // each world has its own five-note raga
-  raga([9 / 8, 5 / 4, 3 / 2, 15 / 8]);
-  const TUNE = 'G-R-S---S-R-G-P-G---P-N-s---N-P-G-R-G---P-s-N-P-G---G-P-N-s-r---s-N-P---g-r-s---r-s-N-P-G---P-G-R-S-n---R-G-R-S-----';
-  function pluck(f, t, v, len, bright) {
-    const g = ac.createGain(), lp = ac.createBiquadFilter(); lp.type = 'lowpass'; lp.Q.value = 2;
-    lp.frequency.setValueAtTime(f * bright, t); lp.frequency.exponentialRampToValueAtTime(f * 1.5, t + len);
-    g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(v, t + .012); g.gain.exponentialRampToValueAtTime(.0001, t + len);
-    for (const [ty, d] of [['sawtooth', 0], ['triangle', 4]]) { const o = ac.createOscillator(); o.type = ty; o.detune.setValueAtTime(d - 45, t); o.detune.linearRampToValueAtTime(d, t + .07); o.frequency.value = f; o.connect(lp); o.start(t); o.stop(t + len); }
-    lp.connect(g).connect(out);
-  }
-  function tick() {
-    while (next < ac.currentTime + .6) {
-      const n = TUNE[step % TUNE.length];
-      if (N[n]) pluck(SA * 2 * N[n], next, .12, 2.2, 7);
-      if (step % 4 === 0) pluck(SA * [.75, 1, 1, .5][step / 4 % 4], next, .09, 4.5, 10);
-      next += .27; step++;
-    }
-  }
-  function init() {
-    ac = new (window.AudioContext || window.webkitAudioContext)(); out = ac.createGain(); out.gain.value = .55;
-    const dl = ac.createDelay(1), fb = ac.createGain(), wet = ac.createGain(); dl.delayTime.value = .29; fb.gain.value = .38; wet.gain.value = .3;
-    out.connect(ac.destination); out.connect(dl); dl.connect(fb).connect(dl); dl.connect(wet).connect(ac.destination);
-  }
-  const play = () => { clearInterval(timer); ac.resume(); next = Math.max(next, ac.currentTime + .15); timer = setInterval(tick, 150); };
-  const rest = () => { clearInterval(timer); ac.suspend(); };
+  const a = new Audio('music.mpeg');
+  a.loop = true; a.preload = 'auto';
+  let on = false;
+  const sync = () => $('#music').setAttribute('aria-pressed', on);
+  const play = () => {
+    on = true; sync();
+    a.play().catch(() => { on = false; sync(); });
+  };
+  const rest = () => { a.pause(); };
   const api = {
-    raga,
+    raga() {},
+    bell() {},
     set(v) {
-      try { if (!ac) init(); on = v; v ? play() : rest(); } catch (e) { on = false; }
-      $('#music').setAttribute('aria-pressed', on);
-    },
-    bell() {
-      if (!on) return; const t = ac.currentTime;
-      [1, 2.01, 2.76, 4.07, 5.4].forEach((m, i) => { const o = ac.createOscillator(), g = ac.createGain(); o.frequency.value = 520 * m; g.gain.setValueAtTime(.16 / (i + 1), t); g.gain.exponentialRampToValueAtTime(.0001, t + 3.5 / (1 + i * .4)); o.connect(g).connect(out); o.start(t); o.stop(t + 3.6); });
+      if (v) play();
+      else { on = false; sync(); rest(); }
     }
   };
-  document.addEventListener('visibilitychange', () => { if (ac && on) document.hidden ? rest() : play(); });
+  document.addEventListener('visibilitychange', () => { if (on) document.hidden ? rest() : play(); });
   $('#music').onclick = () => api.set(!on);
   return api;
 })();
