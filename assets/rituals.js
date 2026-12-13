@@ -63,6 +63,7 @@
     done = true; hold = false; heat = 1; spill = calm() ? 0 : 5;
     $('#pongal').textContent = 'பால் பொங்கியது! உங்கள் இல்லத்திலும் மகிழ்ச்சி என்றும் பொங்கட்டும்.'; $('#pothint').style.visibility = 'hidden';
     music.bell(); petals(44); fireworks(6, 200); navigator.vibrate?.([40, 60, 120]);
+    window.dispatchEvent(new CustomEvent('paal:done'));
   }
   function frame(now) { const dt = Math.min((now - last) / 1000, .05); last = now; step(dt); draw(); if (seen && !document.hidden && (!calm() || hold)) requestAnimationFrame(frame); else run = false; }
   const wake = () => { if (!run && seen && !document.hidden) { run = true; last = performance.now(); requestAnimationFrame(frame); } };

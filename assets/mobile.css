@@ -82,12 +82,9 @@ html,body{overflow-x:clip;max-width:100%}
  .scroll{padding-inline:1.15rem}
  .lamp-hint,.pot-hint{white-space:nowrap;margin-inline:-70px;font-size:clamp(1.18rem,4.7vw,1.46rem);font-weight:800;filter:drop-shadow(0 0 6px var(--wash,#1a0533)) drop-shadow(0 0 12px var(--wash,#1a0533))}
  .pot-hint{margin-inline:-30px;margin-bottom:-.4rem}
- /* gentle one-by-one scrolling on phones */
- html:not(.calm,.turning){scroll-snap-type:y mandatory;scroll-behavior:smooth}
- main>section{scroll-snap-align:start;scroll-snap-stop:always}
+ html{scroll-behavior:auto}
  .court,.paal,.cards,.photo{min-height:100svh;align-content:center}
  .court,.paal{padding-block:2.4rem 5.5rem}
- .letter .scroll,.letter .krishna,.day .facts,.welcome .plate,.welcome .place,.rsvp .share,#couples>li:nth-child(4n+1),.kutties,.young>li:nth-child(4n+1){scroll-snap-align:start}
 
  /* family */
  .plates{display:grid;grid-template-columns:1fr 1fr;gap:.75rem}

@@ -208,6 +208,7 @@ $('#lamp').onclick = () => {
   c.classList.add('lit', 'drawn'); $('#lamp').setAttribute('aria-pressed', 'true'); music.bell(); litText(); window.wakeScene?.(260);
   $$('.lamp .fl').forEach((f, i) => setTimeout(() => f.classList.add('on'), i * 260));
   setTimeout(() => petals(40), 900); fireworks(4, 1300);
+  window.dispatchEvent(new CustomEvent('lamp:lit'));
 };
 
 /* ---------- auto-typing hints ---------- */
@@ -217,30 +218,126 @@ $('#lamp').onclick = () => {
   $$('[data-type]').forEach(el => {
     const text = el.dataset.type, chars = graphemes(text), box = $('span', el) || el;
     let timer = 0, i = 0, on = false;
-    const hidden = () => el.style.visibility === 'hidden' || el.closest('.court.lit');
+    const hidden = () => el.style.visibility === 'hidden' || Boolean(el.closest('.court.lit'));
     const stop = () => { clearTimeout(timer); el.classList.remove('typing'); };
     const step = () => {
       if (hidden() || !on) return stop();
       if (i <= chars.length) {
         box.textContent = chars.slice(0, i++).join('');
-        timer = setTimeout(step, 58);
+        timer = setTimeout(step, 95);
       } else {
         el.classList.remove('typing');
-        timer = setTimeout(() => { if (on && !hidden()) start(); }, 3200);
+        timer = setTimeout(() => { if (on && !hidden()) start(); }, 3400);
       }
     };
     const start = () => {
       stop();
       if (hidden()) return;
-      if (calm()) { box.textContent = text; return; }
       i = 0; box.textContent = ''; el.classList.add('typing');
-      timer = setTimeout(step, 220);
+      timer = setTimeout(step, 180);
     };
+    el._typeStart = () => { on = true; start(); };
     new IntersectionObserver(([e]) => {
       on = e.isIntersecting;
       if (on) start(); else stop();
-    }, { threshold: .25 }).observe(el.closest('section') || el);
+    }, { threshold: .1 }).observe(el);
   });
+}
+
+/* ---------- mobile guided reading scroll (stops at lamp & boiling milk; scroll up allowed, manual scroll down locked) ---------- */
+{
+  const isMob = () => innerWidth <= 820 || matchMedia('(pointer:coarse)').matches;
+  let active = false, pos = 0, maxY = 0, lastT = 0, touching = false, inFree = false, tY = 0, tX = 0;
+  let pauseUntil = 0, editing = false, popOpen = false, lampDone = false, paalDone = false, stoppedAt = null;
+  const topOf = sel => {
+    const el = $(sel);
+    return el ? Math.max(0, Math.round(scrollY + el.getBoundingClientRect().top)) : Infinity;
+  };
+  const stopGate = () => !lampDone ? topOf('#court') : !paalDone ? topOf('#paal') : Math.max(0, root.scrollHeight - innerHeight);
+  const readSpeed = () => {
+    const sc = $('.scroll');
+    if (sc) { const r = sc.getBoundingClientRect(); if (r.top < innerHeight * .75 && r.bottom > innerHeight * .25) return 34; }
+    return 44;
+  };
+  function tick(now) {
+    if (!active) return;
+    requestAnimationFrame(tick);
+    const dt = lastT ? Math.min((now - lastT) / 1000, .05) : 0; lastT = now;
+    if (document.hidden || touching || editing || popOpen || $('#box')?.open || document.body.classList.contains('shut')) return;
+    if (now < pauseUntil) return;
+    const gate = stopGate();
+    if (pos < gate - 40) stoppedAt = null;
+    if (!lampDone && pos >= gate - 1) {
+      pos = gate; maxY = Math.min(maxY, gate);
+      if (stoppedAt !== 'lamp') { stoppedAt = 'lamp'; window.scrollTo(0, pos); $('#lamphint')?._typeStart?.(); }
+      return;
+    }
+    if (lampDone && !paalDone && pos >= gate - 1) {
+      pos = gate; maxY = Math.min(maxY, gate);
+      if (stoppedAt !== 'paal') { stoppedAt = 'paal'; window.scrollTo(0, pos); $('#pothint')?._typeStart?.(); }
+      return;
+    }
+    if (lampDone && paalDone && pos >= gate - 1) return;
+    stoppedAt = null;
+    pos = Math.min(gate, pos + readSpeed() * dt);
+    maxY = Math.min(gate, Math.max(maxY, pos));
+    window.scrollTo(0, pos);
+  }
+  function startGuide() {
+    if (active || !isMob()) return;
+    active = true; pos = scrollY; maxY = Math.min(pos, stopGate()); lastT = 0;
+    requestAnimationFrame(tick);
+  }
+  addEventListener('lamp:lit', () => { lampDone = true; stoppedAt = null; pauseUntil = performance.now() + 2200; });
+  addEventListener('paal:done', () => { paalDone = true; stoppedAt = null; pauseUntil = performance.now() + 2600; });
+  $('#open').addEventListener('click', () => setTimeout(startGuide, 2600));
+  addEventListener('resize', () => { if (!active && isMob() && !document.body.classList.contains('shut')) startGuide(); });
+  document.addEventListener('focusin', e => { if (e.target.matches('input,textarea,select')) editing = true; });
+  document.addEventListener('focusout', e => { if (e.target.matches('input,textarea,select')) { editing = false; pauseUntil = performance.now() + 1200; } });
+  $('#worlds')?.addEventListener('toggle', e => { popOpen = e.newState === 'open'; if (!popOpen) pauseUntil = performance.now() + 1000; });
+  addEventListener('touchstart', e => {
+    if (!active || e.touches.length !== 1) return;
+    inFree = Boolean(e.target.closest('.fan,#ink,#pot,#worlds,#box,input,textarea,select'));
+    tY = e.touches[0].clientY; tX = e.touches[0].clientX;
+    touching = !inFree;
+    if (e.target.closest('#ink,#pot')) pauseUntil = performance.now() + 4000;
+  }, { passive: true });
+  addEventListener('touchmove', e => {
+    if (!active || inFree || e.touches.length !== 1) return;
+    const cy = e.touches[0].clientY, cx = e.touches[0].clientX, dy = tY - cy, dx = Math.abs(cx - tX);
+    if (dy > 0 && dy >= dx) {
+      if (e.cancelable) e.preventDefault();
+    } else if (dy < 0) {
+      tY = cy; tX = cx;
+    }
+  }, { passive: false });
+  addEventListener('wheel', e => {
+    if (!active || e.target.closest('#worlds,#box')) return;
+    if (e.deltaY > 0) { if (e.cancelable) e.preventDefault(); }
+    else { pos = Math.min(pos, scrollY); pauseUntil = performance.now() + 1400; }
+  }, { passive: false });
+  for (const ev of ['touchend', 'touchcancel']) addEventListener(ev, () => {
+    if (!active) return;
+    if (touching) {
+      touching = false;
+      if (scrollY < pos) pos = scrollY;
+      pauseUntil = performance.now() + 1400;
+    }
+    inFree = false;
+  }, { passive: true });
+  addEventListener('scroll', () => {
+    if (!active) return;
+    const cap = Math.min(maxY, stopGate());
+    if (scrollY > cap + 1.5) window.scrollTo(0, cap);
+    else if (touching || performance.now() < pauseUntil) pos = scrollY;
+  }, { passive: true });
+  $$('a[href^="#"]').forEach(a => a.addEventListener('click', e => {
+    if (!active) return;
+    const target = $(a.getAttribute('href')); if (!target) return;
+    const y = Math.max(0, Math.round(scrollY + target.getBoundingClientRect().top)), gate = stopGate();
+    if (y > gate) { e.preventDefault(); pos = gate; maxY = gate; window.scrollTo(0, gate); }
+    else { pos = y; maxY = Math.max(maxY, y); pauseUntil = performance.now() + 1600; }
+  }));
 }
 
 /* ---------- countdown ---------- */
