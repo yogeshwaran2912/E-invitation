@@ -167,6 +167,7 @@ address{font:700 1.3rem/1.55 var(--disp);margin-top:.6rem}
 
 /* ---------- rsvp ---------- */
 .rsvp{background:var(--mayil);color:var(--cream);display:grid;grid-template-columns:minmax(0,600px) minmax(0,440px);justify-content:center;align-items:center;gap:clamp(2.5rem,6vw,6rem)}
+.rsvp:not(:has(form)){grid-template-columns:minmax(0,520px)}
 .rsvp form{background:#fffaf0;color:var(--ink);padding:clamp(1.5rem,4vw,3rem);box-shadow:0 0 0 1px #c69a45,0 0 0 7px #fffaf0,0 0 0 9px #c69a45}
 .rsvp label:not(.pick),legend,#cl{display:block;font-weight:600;margin:1.1rem 0 .35rem;padding:0}
 .rsvp :is(input:not([type=radio]),textarea){width:100%;min-height:50px;padding:.6rem .9rem;border:1.5px solid #a47a30;background:#fff;color:var(--ink);border-radius:4px}

@@ -37,7 +37,7 @@ const qs = new URLSearchParams(location.search);
 const guest = (qs.get('to') || '').trim().slice(0, 60);
 
 function litText() { $('#litmsg').textContent = 'விளக்கேற்றியதற்கு நன்றி. உங்கள் வாழ்வும் ஒளிரட்டும்!'; }
-if (guest) { $('#guest').textContent = 'அன்புள்ள ' + guest; $('#guest').hidden = false; $('#nm').value = guest; }
+if (guest) { $('#guest').textContent = 'அன்புள்ள ' + guest; $('#guest').hidden = false; if ($('#nm')) $('#nm').value = guest; }
 
 /* ---------- drawn ornament ---------- */
 const marigold = (x, y, r, c) => `<g transform="translate(${x} ${y})"><circle r="${r}" fill="${c[0]}"/><circle r="${r * .84}" fill="none" stroke="${c[1]}" stroke-width="${r * .3}" stroke-dasharray="${r * .3} ${r * .14}"/><circle r="${r * .5}" fill="none" stroke="${c[2]}" stroke-width="${r * .3}" stroke-dasharray="${r * .24} ${r * .12}"/><circle r="${r * .22}" fill="${c[1]}"/></g>`;
@@ -208,7 +208,6 @@ $('#lamp').onclick = () => {
   c.classList.add('lit', 'drawn'); $('#lamp').setAttribute('aria-pressed', 'true'); music.bell(); litText(); window.wakeScene?.(260);
   $$('.lamp .fl').forEach((f, i) => setTimeout(() => f.classList.add('on'), i * 260));
   setTimeout(() => petals(40), 900); fireworks(4, 1300);
-  window.dispatchEvent(new CustomEvent('lamp:lit'));
 };
 
 /* ---------- auto-typing hints ---------- */
@@ -236,108 +235,11 @@ $('#lamp').onclick = () => {
       i = 0; box.textContent = ''; el.classList.add('typing');
       timer = setTimeout(step, 180);
     };
-    el._typeStart = () => { on = true; start(); };
     new IntersectionObserver(([e]) => {
       on = e.isIntersecting;
       if (on) start(); else stop();
     }, { threshold: .1 }).observe(el);
   });
-}
-
-/* ---------- mobile guided reading scroll (stops at lamp & boiling milk; scroll up allowed, manual scroll down locked) ---------- */
-{
-  const isMob = () => innerWidth <= 820 || matchMedia('(pointer:coarse)').matches;
-  let active = false, pos = 0, maxY = 0, lastT = 0, touching = false, inFree = false, tY = 0, tX = 0;
-  let pauseUntil = 0, editing = false, popOpen = false, lampDone = false, paalDone = false, stoppedAt = null;
-  const topOf = sel => {
-    const el = $(sel);
-    return el ? Math.max(0, Math.round(scrollY + el.getBoundingClientRect().top)) : Infinity;
-  };
-  const stopGate = () => !lampDone ? topOf('#court') : !paalDone ? topOf('#paal') : Math.max(0, root.scrollHeight - innerHeight);
-  const readSpeed = () => {
-    const sc = $('.scroll');
-    if (sc) { const r = sc.getBoundingClientRect(); if (r.top < innerHeight * .75 && r.bottom > innerHeight * .25) return 34; }
-    return 44;
-  };
-  function tick(now) {
-    if (!active) return;
-    requestAnimationFrame(tick);
-    const dt = lastT ? Math.min((now - lastT) / 1000, .05) : 0; lastT = now;
-    if (document.hidden || touching || editing || popOpen || $('#box')?.open || document.body.classList.contains('shut')) return;
-    if (now < pauseUntil) return;
-    const gate = stopGate();
-    if (pos < gate - 40) stoppedAt = null;
-    if (!lampDone && pos >= gate - 1) {
-      pos = gate; maxY = Math.min(maxY, gate);
-      if (stoppedAt !== 'lamp') { stoppedAt = 'lamp'; window.scrollTo(0, pos); $('#lamphint')?._typeStart?.(); }
-      return;
-    }
-    if (lampDone && !paalDone && pos >= gate - 1) {
-      pos = gate; maxY = Math.min(maxY, gate);
-      if (stoppedAt !== 'paal') { stoppedAt = 'paal'; window.scrollTo(0, pos); $('#pothint')?._typeStart?.(); }
-      return;
-    }
-    if (lampDone && paalDone && pos >= gate - 1) return;
-    stoppedAt = null;
-    pos = Math.min(gate, pos + readSpeed() * dt);
-    maxY = Math.min(gate, Math.max(maxY, pos));
-    window.scrollTo(0, pos);
-  }
-  function startGuide() {
-    if (active || !isMob()) return;
-    active = true; pos = scrollY; maxY = Math.min(pos, stopGate()); lastT = 0;
-    requestAnimationFrame(tick);
-  }
-  addEventListener('lamp:lit', () => { lampDone = true; stoppedAt = null; pauseUntil = performance.now() + 2200; });
-  addEventListener('paal:done', () => { paalDone = true; stoppedAt = null; pauseUntil = performance.now() + 2600; });
-  $('#open').addEventListener('click', () => setTimeout(startGuide, 2600));
-  addEventListener('resize', () => { if (!active && isMob() && !document.body.classList.contains('shut')) startGuide(); });
-  document.addEventListener('focusin', e => { if (e.target.matches('input,textarea,select')) editing = true; });
-  document.addEventListener('focusout', e => { if (e.target.matches('input,textarea,select')) { editing = false; pauseUntil = performance.now() + 1200; } });
-  $('#worlds')?.addEventListener('toggle', e => { popOpen = e.newState === 'open'; if (!popOpen) pauseUntil = performance.now() + 1000; });
-  addEventListener('touchstart', e => {
-    if (!active || e.touches.length !== 1) return;
-    inFree = Boolean(e.target.closest('.fan,#ink,#pot,#worlds,#box,input,textarea,select'));
-    tY = e.touches[0].clientY; tX = e.touches[0].clientX;
-    touching = !inFree;
-    if (e.target.closest('#ink,#pot')) pauseUntil = performance.now() + 4000;
-  }, { passive: true });
-  addEventListener('touchmove', e => {
-    if (!active || inFree || e.touches.length !== 1) return;
-    const cy = e.touches[0].clientY, cx = e.touches[0].clientX, dy = tY - cy, dx = Math.abs(cx - tX);
-    if (dy > 0 && dy >= dx) {
-      if (e.cancelable) e.preventDefault();
-    } else if (dy < 0) {
-      tY = cy; tX = cx;
-    }
-  }, { passive: false });
-  addEventListener('wheel', e => {
-    if (!active || e.target.closest('#worlds,#box')) return;
-    if (e.deltaY > 0) { if (e.cancelable) e.preventDefault(); }
-    else { pos = Math.min(pos, scrollY); pauseUntil = performance.now() + 1400; }
-  }, { passive: false });
-  for (const ev of ['touchend', 'touchcancel']) addEventListener(ev, () => {
-    if (!active) return;
-    if (touching) {
-      touching = false;
-      if (scrollY < pos) pos = scrollY;
-      pauseUntil = performance.now() + 1400;
-    }
-    inFree = false;
-  }, { passive: true });
-  addEventListener('scroll', () => {
-    if (!active) return;
-    const cap = Math.min(maxY, stopGate());
-    if (scrollY > cap + 1.5) window.scrollTo(0, cap);
-    else if (touching || performance.now() < pauseUntil) pos = scrollY;
-  }, { passive: true });
-  $$('a[href^="#"]').forEach(a => a.addEventListener('click', e => {
-    if (!active) return;
-    const target = $(a.getAttribute('href')); if (!target) return;
-    const y = Math.max(0, Math.round(scrollY + target.getBoundingClientRect().top)), gate = stopGate();
-    if (y > gate) { e.preventDefault(); pos = gate; maxY = gate; window.scrollTo(0, gate); }
-    else { pos = y; maxY = Math.max(maxY, y); pauseUntil = performance.now() + 1600; }
-  }));
 }
 
 /* ---------- countdown ---------- */
@@ -363,11 +265,13 @@ $('#ics').onclick = () => {
 
 /* ---------- RSVP ---------- */
 let guests = 2;
-$$('#step button').forEach(b => b.onclick = () => { guests = Math.min(50, Math.max(1, guests + +b.dataset.d)); $('#cnt').textContent = guests; });
-$$('[name=att]').forEach(r => r.onchange = () => $('#step').style.display = r.value === 'no' ? 'none' : '');
-$('#nm').oninvalid = e => e.target.setCustomValidity('உங்கள் பெயரை எழுதுங்கள்');
-$('#nm').oninput = e => e.target.setCustomValidity('');
-$('#form').onsubmit = e => {
+$$('#step button').forEach(b => b.onclick = () => { guests = Math.min(50, Math.max(1, guests + +b.dataset.d)); if ($('#cnt')) $('#cnt').textContent = guests; });
+$$('[name=att]').forEach(r => r.onchange = () => { if ($('#step')) $('#step').style.display = r.value === 'no' ? 'none' : ''; });
+if ($('#nm')) {
+  $('#nm').oninvalid = e => e.target.setCustomValidity('உங்கள் பெயரை எழுதுங்கள்');
+  $('#nm').oninput = e => e.target.setCustomValidity('');
+}
+if ($('#form')) $('#form').onsubmit = e => {
   e.preventDefault();
   const f = e.target, yes = f.att.value === 'yes', n = f.nm.value.trim(), m = f.msg.value.trim();
   const t = ['*புதுமனை புகுவிழா - 18.02.2027*', 'பெயர்: ' + n, yes ? `வருகை: கண்டிப்பாக வருவோம் (${guests} பேர்)` : 'வருகை: வர இயலவில்லை', m && 'வாழ்த்து: ' + m];
@@ -376,16 +280,16 @@ $('#form').onsubmit = e => {
 
 /* ---------- share ---------- */
 function invite() {
-  const n = $('#to').value.trim(), base = /^http/.test(location.protocol) ? location.origin + location.pathname : '';
+  const n = $('#to')?.value.trim() || '', base = /^http/.test(location.protocol) ? location.origin + location.pathname : '';
   const q = [n && 'to=' + encodeURIComponent(n), window.worldPick !== 'auto' && 'w=' + window.worldPick].filter(Boolean).join('&'); // the guest opens the world you chose
   const link = base && base + (q ? '?' + q : '');
   return ([n && `அன்புள்ள ${n},`, '*புதுமனை புகுவிழா அழைப்பிதழ்*', 'டி.வி. லோகநாதன் - துர்க்காதேவி இல்லம்', 'நாள்: 18.02.2027 வியாழக்கிழமை', 'நேரம்: காலை 7:45 - 8:30', 'இடம்: 21-ஏ, மகால் 6வது தெரு, மதுரை - 625001', link]).filter(Boolean).join('\n');
 }
-$('#wa').onclick = () => open('https://wa.me/?text=' + encodeURIComponent(invite()), '_blank', 'noopener');
-$('#copy').onclick = async () => {
+if ($('#wa')) $('#wa').onclick = () => open('https://wa.me/?text=' + encodeURIComponent(invite()), '_blank', 'noopener');
+if ($('#copy')) $('#copy').onclick = async () => {
   const t = invite(); let ok = true;
   try { await navigator.clipboard.writeText(t); } catch { const a = document.createElement('textarea'); a.value = t; document.body.append(a); a.select(); ok = document.execCommand('copy'); a.remove(); }
-  $('#note').textContent = ok ? 'நகலெடுக்கப்பட்டது' : 'நகலெடுக்க முடியவில்லை';
+  if ($('#note')) $('#note').textContent = ok ? 'நகலெடுக்கப்பட்டது' : 'நகலெடுக்க முடியவில்லை';
 };
 
 /* ---------- glass light, aurora, tilt ---------- */
