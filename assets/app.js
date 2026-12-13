@@ -157,24 +157,135 @@ const petals = (() => {
   };
 })();
 
-/* ---------- background music ---------- */
+/* ---------- background music (seamless trimmed crossfade loop) ---------- */
 const music = (() => {
-  const a = new Audio('music.mpeg');
-  a.loop = true; a.preload = 'auto';
-  let on = false;
+  const URL = 'music.mpeg', XF = 2.2;
+  const raw = fetch(URL).then(r => r.ok ? r.arrayBuffer() : null).catch(() => null);
+  let ac, master, buf, t0 = 0, t1 = 0, timer = 0, nextAt = 0, first = true, on = false, mode = 'none', loading = null;
+  const srcs = new Set();
+  const fadeIn = Float32Array.from({ length: 16 }, (_, i) => Math.sin(i / 15 * Math.PI / 2));
+  const fadeOut = Float32Array.from({ length: 16 }, (_, i) => Math.cos(i / 15 * Math.PI / 2));
+  const decks = [new Audio(URL), new Audio(URL)];
+  decks.forEach(d => { d.preload = 'auto'; });
+  let di = 0, fbTimer = 0;
+
   const sync = () => $('#music').setAttribute('aria-pressed', on);
-  const play = () => {
-    on = true; sync();
-    a.play().catch(() => { on = false; sync(); });
-  };
-  const rest = () => { a.pause(); };
+
+  function trimBounds(b) {
+    const sr = b.sampleRate, len = b.length, th = .004;
+    let s = 0, e = len - 1;
+    const peak = i => { let m = 0; for (let c = 0; c < b.numberOfChannels; c++) m = Math.max(m, Math.abs(b.getChannelData(c)[i])); return m; };
+    while (s < len && peak(s) < th) s++;
+    while (e > s && peak(e) < th) e--;
+    const a = Math.max(0, s / sr - .02), z = Math.min(b.duration, (e + 1) / sr + .02);
+    return z - a > 6 ? [a, z] : [0, b.duration];
+  }
+
+  function tickWA() {
+    if (!on || !buf || mode !== 'wa') return;
+    while (nextAt < ac.currentTime + .8) {
+      const startOff = first ? t0 : t0, playDur = t1 - startOff, xf = Math.min(XF, playDur * .2);
+      const s = ac.createBufferSource(), g = ac.createGain();
+      s.buffer = buf;
+      if (first) g.gain.setValueAtTime(1, nextAt);
+      else if (playDur > xf * 2.2) { g.gain.setValueAtTime(0, nextAt); g.gain.setValueCurveAtTime(fadeIn, nextAt, xf); }
+      if (playDur > xf) g.gain.setValueCurveAtTime(fadeOut, nextAt + playDur - xf, xf);
+      s.connect(g).connect(master);
+      s.start(nextAt, startOff, playDur);
+      srcs.add(s); s.onended = () => srcs.delete(s);
+      nextAt += Math.max(.5, playDur - xf);
+      first = false;
+    }
+  }
+
+  function startWA(offset = t0, soft = false) {
+    mode = 'wa'; clearInterval(fbTimer);
+    decks.forEach(d => d.pause());
+    if (!srcs.size) {
+      const dur = t1 - offset, xf = Math.min(XF, dur * .2);
+      const s = ac.createBufferSource(), g = ac.createGain();
+      s.buffer = buf; nextAt = ac.currentTime + .03;
+      if (soft) { g.gain.setValueAtTime(0, nextAt); g.gain.linearRampToValueAtTime(1, nextAt + .25); }
+      else g.gain.setValueAtTime(1, nextAt);
+      if (dur > xf * 1.4) g.gain.setValueCurveAtTime(fadeOut, nextAt + dur - xf, xf);
+      s.connect(g).connect(master); s.start(nextAt, offset, dur);
+      srcs.add(s); s.onended = () => srcs.delete(s);
+      nextAt += Math.max(.5, dur - xf);
+      first = false;
+    }
+    ac.resume();
+    clearInterval(timer); timer = setInterval(tickWA, 200); tickWA();
+  }
+
+  function startFallback() {
+    if (mode === 'wa') return;
+    mode = 'fb';
+    const d = decks[di];
+    try { d.volume = 1; } catch {}
+    d.play().catch(() => { if (mode === 'fb') { on = false; sync(); } });
+    clearInterval(fbTimer);
+    fbTimer = setInterval(() => {
+      if (!on || mode !== 'fb') return;
+      const cur = decks[di], nxt = decks[1 - di];
+      if (!cur.duration) return;
+      const rem = cur.duration - cur.currentTime;
+      if (rem <= 1.6) {
+        if (nxt.paused) { nxt.currentTime = 0; try { nxt.volume = 0; } catch {} nxt.play().catch(() => {}); }
+        const k = Math.max(0, Math.min(1, rem / 1.6));
+        try { cur.volume = k; nxt.volume = 1 - k; } catch {}
+        if (rem <= .1) { cur.pause(); cur.currentTime = 0; di = 1 - di; try { decks[di].volume = 1; } catch {} }
+      }
+    }, 80);
+  }
+
+  function unlockAC() {
+    if (!ac) {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (AC) { ac = new AC(); master = ac.createGain(); master.connect(ac.destination); }
+    }
+    ac?.resume?.();
+  }
+
+  async function ensureWA() {
+    if (buf) return true;
+    if (loading) return loading;
+    loading = (async () => {
+      try {
+        if (!ac) return false;
+        const ab = await raw; if (!ab) return false;
+        buf = await ac.decodeAudioData(ab.slice(0));
+        [t0, t1] = trimBounds(buf);
+        return true;
+      } catch { return false; }
+    })();
+    return loading;
+  }
+
+  function play() {
+    on = true; sync(); unlockAC();
+    if (buf) return startWA();
+    startFallback();
+    ensureWA().then(ok => {
+      if (!ok || !on) return;
+      const cur = decks[di], off = Math.min(Math.max(cur.currentTime || t0, t0), Math.max(t0, t1 - 3));
+      startWA(off, true);
+    });
+  }
+
+  function rest() {
+    clearInterval(timer); clearInterval(fbTimer);
+    if (mode === 'wa' && ac) ac.suspend();
+    decks.forEach(d => d.pause());
+  }
+
+  decks.forEach((d, idx) => d.addEventListener('ended', () => {
+    if (on && mode === 'fb' && idx === di) { di = 1 - di; decks[di].currentTime = 0; decks[di].play().catch(() => {}); }
+  }));
+
   const api = {
     raga() {},
     bell() {},
-    set(v) {
-      if (v) play();
-      else { on = false; sync(); rest(); }
-    }
+    set(v) { if (v) play(); else { on = false; sync(); rest(); } }
   };
   document.addEventListener('visibilitychange', () => { if (on) document.hidden ? rest() : play(); });
   $('#music').onclick = () => api.set(!on);
