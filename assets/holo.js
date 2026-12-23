@@ -50,35 +50,39 @@ void main(){vec2 u=(gl_FragCoord.xy/SZ)*2.-1.;vec3 ro=vec3(0,0,4.4),rd=normalize
   const fam = $('#family'), tiles = [];
   $$('#couples li').forEach((li, i) => { const c = document.createElement('canvas'); $('div', li).prepend(c); tiles.push({ el: li, c, k: 9, h: i * .137 + .1 }); });
   $$('.young li').forEach((li, i) => tiles.push({ el: li, c: $('canvas', li), k: KIND[i % KIND.length], h: (i * .381966) % 1 }));
-  const S = innerWidth < 821 ? 232 : 256; tiles.forEach(t => { t.c.width = t.c.height = S; t.x = t.c.getContext('2d'); t.c.setAttribute('aria-hidden', 'true'); });
-
+  const lowSpec = (navigator.deviceMemory && navigator.deviceMemory <= 3) || (navigator.hardwareConcurrency && navigator.hardwareConcurrency <= 4);
+  const S = lowSpec ? 144 : innerWidth < 821 ? 200 : 256;
   const cv = document.createElement('canvas'); cv.width = cv.height = S;
   const gl = cv.getContext('webgl2', { alpha: true, premultipliedAlpha: true, antialias: false, depth: false });
-  let u = null, run = false, clock = 3, last = 0, turn = 0, tx = 0, ty = 0, hx = 0, hy = 0, tilt = false, per = 2, slow = 0;
+  if (!gl) return;
+  tiles.forEach(t => { t.c.width = t.c.height = S; t.x = t.c.getContext('2d'); t.c.setAttribute('aria-hidden', 'true'); });
+  let u = null, run = false, clock = 3, last = 0, turn = 0, tx = 0, ty = 0, hx = 0, hy = 0, tilt = false, per = lowSpec ? 1 : 2, slow = 0;
   function build() {
+    if (gl.isContextLost()) return false;
     const p = gl.createProgram();
     for (const [t, s] of [[gl.VERTEX_SHADER, '#version 300 es\nvoid main(){gl_Position=vec4(gl_VertexID==1?3.:-1.,gl_VertexID==2?3.:-1.,0,1);}'], [gl.FRAGMENT_SHADER, SRC]]) { const h = gl.createShader(t); gl.shaderSource(h, s); gl.compileShader(h); gl.attachShader(p, h); if (!gl.getShaderParameter(h, gl.COMPILE_STATUS) && !gl.isContextLost()) console.error('holo', gl.getShaderInfoLog(h)); }
     gl.linkProgram(p); if (!gl.getProgramParameter(p, gl.LINK_STATUS)) return false;
     gl.useProgram(p); gl.viewport(0, 0, S, S); u = {}; for (const n of ['T', 'H', 'SZ', 'M', 'K']) u[n] = gl.getUniformLocation(p, n); gl.uniform1f(u.SZ, S); return true;
   }
   function paint(t) {
+    if (!u || gl.isContextLost() || !t.x) return;
     gl.uniform1f(u.T, clock); gl.uniform1f(u.H, t.h); gl.uniform1i(u.K, t.k); gl.uniform2f(u.M, hx, hy);
     gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT); gl.drawArrays(gl.TRIANGLES, 0, 3); t.x.clearRect(0, 0, S, S); t.x.drawImage(cv, 0, 0);
   }
   const shown = () => tiles.filter(t => t.on);
   function frame(now) {
-    const list = shown(); if (!list.length || document.hidden || calm()) { run = false; window.holoBusy = false; return; }
+    const list = shown(); if (!list.length || document.hidden || calm() || gl.isContextLost()) { run = false; window.holoBusy = false; return; }
     requestAnimationFrame(frame); const gap = now - last; if (gap < 28) return; last = now;
     if (gap < 400) { slow = gap > 46 ? slow + 1 : Math.max(0, slow - .5); if (slow > 12 && per > 1) { per--; slow = 0; } } // slower phones refresh fewer cards at a time
     clock += Math.min(gap, 100) / 1000; if (!tilt) { const s = scrollY * .004; hx += (tx + Math.sin(clock * .6 + s) * .5 - hx) * .08; hy += (ty + Math.cos(clock * .5 + s) * .35 - hy) * .08; } else { hx += (tx - hx) * .12; hy += (ty - hy) * .12; }
     fam.style.setProperty('--hx', hx.toFixed(3)); fam.style.setProperty('--hy', hy.toFixed(3));
     for (let i = 0; i < Math.min(per, list.length); i++) paint(list[turn++ % list.length]);
   }
-  function wake() { if (!u || !shown().length || document.hidden) return; if (calm()) return shown().forEach(paint); if (!run) { run = window.holoBusy = true; last = performance.now(); requestAnimationFrame(frame); } }
+  function wake() { if (!u || !shown().length || document.hidden || gl.isContextLost()) return; if (calm()) return shown().forEach(paint); if (!run) { run = window.holoBusy = true; last = performance.now(); requestAnimationFrame(frame); } }
   const io = new IntersectionObserver(es => { es.forEach(e => { const t = tiles.find(t => t.el === e.target); t.on = e.isIntersecting; t.el.classList.toggle('live', t.on); if (t.on && u && !t.seen) { t.seen = true; paint(t); } }); wake(); }, { rootMargin: '60px' });
   // the shader is built a little before the family section arrives, so nothing stutters at first sight
-  if (gl) new IntersectionObserver((es, o) => { if (es[0].isIntersecting) { o.disconnect(); if (build()) tiles.forEach(t => io.observe(t.el)); } }, { rootMargin: '1600px' }).observe(fam);
-  cv.addEventListener('webglcontextlost', e => { e.preventDefault(); u = null; tiles.forEach(t => t.on = false); });
+  new IntersectionObserver((es, o) => { if (es[0].isIntersecting) { o.disconnect(); if (build()) tiles.forEach(t => io.observe(t.el)); } }, { rootMargin: '1600px' }).observe(fam);
+  cv.addEventListener('webglcontextlost', e => { e.preventDefault(); u = null; run = false; window.holoBusy = false; tiles.forEach(t => t.on = false); });
   addEventListener('deviceorientation', e => { if (e.gamma === null) return; tilt = true; tx = Math.max(-1, Math.min(1, e.gamma / 28)); ty = Math.max(-1, Math.min(1, (e.beta - 45) / 28)); }, { passive: true });
   addEventListener('pointermove', e => { if (e.pointerType === 'mouse') { tx = e.clientX / innerWidth * 2 - 1; ty = e.clientY / innerHeight * 2 - 1; } }, { passive: true });
   document.addEventListener('visibilitychange', wake); $('#move').addEventListener('click', wake);

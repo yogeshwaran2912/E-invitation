@@ -101,37 +101,41 @@ const worlds = (() => {
   const cv = document.createElement('canvas'); cv.className = 'world'; $('.sky').append(cv);
   const gl = cv.getContext('webgl2', { alpha: false, antialias: false, depth: false, powerPreference: 'high-performance' });
   if (!gl) { cv.remove(); return { show() {}, wake() {}, ready: async () => {}, warm() {} }; }
-  const mobile = () => innerWidth < 821, progs = {}, taps = Array.from({ length: 6 }, () => [0, 0, -9]);
-  let cur = null, run = false, clock = 20, last = 0, drawn = 0, slow = 0, quality = 1, mx = 0, my = 0, tx = 0, ty = 0, ti = 0, sc = 0;
+  const mobile = () => innerWidth < 821, lowSpec = (navigator.deviceMemory && navigator.deviceMemory <= 3) || navigator.connection?.saveData || (navigator.hardwareConcurrency && navigator.hardwareConcurrency <= 4);
+  const progs = {}, taps = Array.from({ length: 6 }, () => [0, 0, -9]);
+  let cur = null, run = false, clock = 20, last = 0, drawn = 0, slow = 0, quality = lowSpec ? .72 : 1, mx = 0, my = 0, tx = 0, ty = 0, ti = 0, sc = 0;
   addEventListener('scroll', () => root.classList.toggle('past', scrollY > innerHeight * .5), { passive: true });
   const par = gl.getExtension('KHR_parallel_shader_compile'), begun = {};
   function begin(w) { // hands the scene to the graphics driver without waiting for it
-    if (w in progs || begun[w] || !FRAG[w]) return;
+    if (gl.isContextLost() || w in progs || begun[w] || !FRAG[w]) return;
     const p = gl.createProgram(), hs = [];
     for (const [t, s] of [[gl.VERTEX_SHADER, '#version 300 es\nvoid main(){vec2 p=vec2(gl_VertexID==1?3.:-1.,gl_VertexID==2?3.:-1.);gl_Position=vec4(p,0,1);}'], [gl.FRAGMENT_SHADER, GLSL + FRAG[w]]]) {
       const h = gl.createShader(t); gl.shaderSource(h, s); gl.compileShader(h); gl.attachShader(p, h); hs.push(h);
     }
     gl.linkProgram(p); begun[w] = { p, hs };
   }
-  async function ready(w) { begin(w); const t = performance.now(); while (par && begun[w] && performance.now() - t < 8000 && !gl.isContextLost() && !gl.getProgramParameter(begun[w].p, par.COMPLETION_STATUS_KHR)) await new Promise(r => setTimeout(r, 40)); }
-  async function warm() { if (par) for (const w in FRAG) await ready(w); }
+  async function ready(w) { if (gl.isContextLost()) return; begin(w); const t = performance.now(); while (par && begun[w] && performance.now() - t < 8000 && !gl.isContextLost() && !gl.getProgramParameter(begun[w].p, par.COMPLETION_STATUS_KHR)) await new Promise(r => setTimeout(r, 40)); }
+  async function warm() { if (par && !lowSpec && !gl.isContextLost()) for (const w in FRAG) await ready(w); }
   function build(w) {
+    if (gl.isContextLost()) return null;
     if (w in progs) return progs[w];
-    begin(w); const { p, hs } = begun[w]; delete begun[w];
+    begin(w); const b = begun[w]; if (!b) return null; delete begun[w];
+    const { p, hs } = b;
     if (!gl.getProgramParameter(p, gl.LINK_STATUS)) { if (!gl.isContextLost()) hs.forEach(h => console.error(w, gl.getShaderInfoLog(h))); return progs[w] = null; }   // the CSS colours of that world still show
     const u = {}; for (const n of ['R', 'T', 'S', 'M', 'P']) u[n] = gl.getUniformLocation(p, n);
     return progs[w] = { p, u };
   }
   function size() {
-    const w = innerWidth, h = innerHeight, k = Math.min(mobile() ? 1.25 : 1, Math.sqrt((mobile() ? 480e3 : 1e6) / (w * h))) * quality;
-    cv.width = Math.max(2, w * k | 0); cv.height = Math.max(2, h * k | 0); gl.viewport(0, 0, cv.width, cv.height);
+    const w = innerWidth, h = innerHeight, budget = lowSpec ? 260e3 : mobile() ? 480e3 : 1e6;
+    const k = Math.min(mobile() ? 1.25 : 1, Math.sqrt(budget / Math.max(1, w * h))) * quality;
+    cv.width = Math.max(2, w * k | 0); cv.height = Math.max(2, h * k | 0); if (!gl.isContextLost()) gl.viewport(0, 0, cv.width, cv.height);
   }
   function draw() {
     const g = cur && build(cur); cv.style.visibility = g ? 'visible' : 'hidden'; if (!g) return;
     gl.useProgram(g.p); gl.uniform2f(g.u.R, cv.width, cv.height); gl.uniform1f(g.u.T, clock); gl.uniform1f(g.u.S, sc); gl.uniform2f(g.u.M, mx, my);
     gl.uniform3fv(g.u.P, taps.flatMap(([x, y, t]) => [x, y, t < 0 ? -1 : clock - t])); gl.drawArrays(gl.TRIANGLES, 0, 3);
   }
-  const live = () => cur && FRAG[cur] && !document.hidden && !calm();
+  const live = () => cur && FRAG[cur] && !document.hidden && !calm() && !gl.isContextLost();
   function frame(now) {
     if (!live()) { run = false; return; }
     requestAnimationFrame(frame);
@@ -141,12 +145,13 @@ const worlds = (() => {
     clock += Math.min(gap, 100) / 1000; mx += (tx - mx) * .06; my += (ty - my) * .06;
     sc += (scrollY / Math.max(1, root.scrollHeight - innerHeight) - sc) * .12; draw();
   }
-  function wake() { if (live()) { if (!run) { run = true; last = performance.now(); requestAnimationFrame(frame); } } else if (cur) draw(); }
+  function wake() { if (live()) { if (!run) { run = true; last = performance.now(); requestAnimationFrame(frame); } } else if (cur && !gl.isContextLost()) draw(); }
   size(); addEventListener('resize', () => { size(); draw(); });
   document.addEventListener('visibilitychange', wake);
   addEventListener('pointermove', e => { if (e.pointerType === 'mouse') { tx = e.clientX / innerWidth * 2 - 1; ty = 1 - e.clientY / innerHeight * 2; } }, { passive: true });
   addEventListener('pointerdown', e => { taps[ti++ % 6] = [(e.clientX - innerWidth / 2) / innerHeight, .5 - e.clientY / innerHeight, clock]; }, { passive: true });
-  cv.addEventListener('webglcontextlost', e => { e.preventDefault(); for (const k in progs) delete progs[k]; for (const k in begun) delete begun[k]; cur = null; cv.style.visibility = 'hidden'; });
+  cv.addEventListener('webglcontextlost', e => { e.preventDefault(); for (const k in progs) delete progs[k]; for (const k in begun) delete begun[k]; run = false; cv.style.visibility = 'hidden'; });
+  cv.addEventListener('webglcontextrestored', () => { size(); draw(); wake(); });
   return { show(w) { cur = FRAG[w] ? w : null; draw(); wake(); }, wake, ready, warm };
 })();
 

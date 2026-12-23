@@ -7,7 +7,7 @@ const CONFIG = {
 };
 const COUPLES = [
   ['வாசுதேவன்', 'சரோஜா'],
-  ['சுரைந்துரன்', 'வசந்தி'],
+  ['சுரேந்திரன்', 'வசந்தி'],
   ['கிருஷ்ணமூர்த்தி', 'மீரா'],
   ['பாஸ்கர்', 'சாந்தி'],
   ['ரமேஷ்', 'ஜோதி'],
@@ -27,7 +27,7 @@ const SINGLES = [
   'சாரு ஹர்ஷினி', 'கமலேஷ்', 'ஜெய்ஷ்னவி', 'அமோகா',
   'சந்தோஷ்', 'விஷ்வா', 'லோக பிரசன்னா',
   { title: 'குட்டீஸ்' },
-  'சந்தோஷ்', 'தர்ஷினி', 'கவின்', 'சச்சின்', 'தஸ்வின்', 'ஹஸ்ரிதன்'
+  'சந்தோஷ்', 'தர்ஷினி', 'கவின்', 'சச்சின்', 'தஸ்வின்', 'அஸ்ரிதன்'
 ];
 /* ----------------------------------------------------- */
 
@@ -97,6 +97,7 @@ const fireworks = (() => {
     if (P.length) requestAnimationFrame(frame); else { x.clearRect(0, 0, c.width, c.height); run = false; }
   }
   const burst = (X, Y) => {
+    if (P.length > 220) return;
     const n = innerWidth < 700 ? 46 : 80, k = COL[Math.random() * COL.length | 0], s = innerWidth < 700 ? 4.2 : 6.5;
     for (let i = 0; i < n; i++) { const a = i / n * 6.2832, v = s * (i % 3 ? 1 : .55) * (.85 + Math.random() * .3); P.push({ x: X, y: Y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, l: 1, f: .009 + Math.random() * .008, w: i % 3 ? 2 : 1.4, c: i % 3 ? k : '#ffe9a3' }); }
     if (!run) { run = true; last = performance.now(); requestAnimationFrame(frame); }
@@ -151,7 +152,7 @@ const petals = (() => {
     if (list.length) requestAnimationFrame(frame); else run = false;
   }
   return n => {
-    if (calm()) return;
+    if (calm() || list.length > 110) return;
     for (let i = 0; i < n; i++) list.push({ x: Math.random() * W, y: -20 - Math.random() * H * 1.1, r: 5 + Math.random() * 6, a: Math.random() * 6, va: .015 + Math.random() * .03, vy: 1.3 + Math.random() * 1.7, vx: -.3 + Math.random() * .6, c: (window.petalCols || COL)[i % (window.petalCols || COL).length] });
     if (!run) { run = true; last = performance.now(); requestAnimationFrame(frame); }
   };
@@ -160,13 +161,19 @@ const petals = (() => {
 /* ---------- background music (seamless trimmed crossfade loop) ---------- */
 const music = (() => {
   const URL = 'music.mpeg', XF = 2.2;
-  const raw = fetch(URL).then(r => r.ok ? r.arrayBuffer() : null).catch(() => null);
+  let raw = null;
+  const fetchRaw = () => raw || (raw = fetch(URL).then(r => r.ok ? r.arrayBuffer() : null).catch(() => null));
+  addEventListener('load', () => {
+    const run = () => fetchRaw();
+    if ('requestIdleCallback' in window) requestIdleCallback(run, { timeout: 2000 });
+    else setTimeout(run, 800);
+  }, { once: true });
   let ac, master, buf, t0 = 0, t1 = 0, timer = 0, nextAt = 0, first = true, on = false, mode = 'none', loading = null;
   const srcs = new Set();
   const fadeIn = Float32Array.from({ length: 16 }, (_, i) => Math.sin(i / 15 * Math.PI / 2));
   const fadeOut = Float32Array.from({ length: 16 }, (_, i) => Math.cos(i / 15 * Math.PI / 2));
   const decks = [new Audio(URL), new Audio(URL)];
-  decks.forEach(d => { d.preload = 'auto'; });
+  decks.forEach(d => { d.preload = 'metadata'; });
   let di = 0, fbTimer = 0;
 
   const sync = () => $('#music').setAttribute('aria-pressed', on);
@@ -252,7 +259,7 @@ const music = (() => {
     loading = (async () => {
       try {
         if (!ac) return false;
-        const ab = await raw; if (!ab) return false;
+        const ab = await fetchRaw(); if (!ab) return false;
         buf = await ac.decodeAudioData(ab.slice(0));
         [t0, t1] = trimBounds(buf);
         return true;
@@ -346,11 +353,153 @@ $('#lamp').onclick = () => {
       i = 0; box.textContent = ''; el.classList.add('typing');
       timer = setTimeout(step, 180);
     };
+    el._typeStart = () => { on = true; start(); };
     new IntersectionObserver(([e]) => {
       on = e.isIntersecting;
       if (on) start(); else stop();
     }, { threshold: .1 }).observe(el);
   });
+}
+
+/* ---------- smooth slow scroll (prevents fast skipping; pauses 3s at lamp & boiling milk) ---------- */
+{
+  const topOf = sel => { const el = $(sel); return el ? Math.max(0, Math.round(scrollY + el.getBoundingClientRect().top)) : Infinity; };
+  const maxDoc = () => Math.max(0, root.scrollHeight - innerHeight);
+  const goTo = y => {
+    try { window.scrollTo({ top: y, behavior: 'instant' }); } catch { window.scrollTo(0, y); }
+  };
+
+  let curY = 0, targetY = 0, vel = 0, lastT = 0, raf = 0;
+  let dragging = false, skip = false, axis = null, startX = 0, startY = 0, lastY = 0, samples = [];
+  let lampState = 0, paalState = 0, holdUntil = 0, holdY = 0;
+
+  function checkStops(prevY, nextY) {
+    if (nextY <= prevY) return nextY;
+    const now = performance.now();
+    if (lampState === 1 || paalState === 1) {
+      if (now < holdUntil) return Math.min(nextY, holdY);
+      if (lampState === 1) lampState = 2;
+      if (paalState === 1) paalState = 2;
+    }
+    const ly = topOf('#court');
+    if (lampState === 0 && !$('#court')?.classList.contains('lit') && prevY < ly && nextY >= ly) {
+      lampState = 1; holdY = ly; holdUntil = now + 3000; vel = 0; targetY = ly;
+      $('#lamphint')?._typeStart?.();
+      return ly;
+    }
+    const py = topOf('#paal');
+    if (paalState === 0 && $('#pothint')?.style.visibility !== 'hidden' && prevY < py && nextY >= py) {
+      paalState = 1; holdY = py; holdUntil = now + 3000; vel = 0; targetY = py;
+      $('#pothint')?._typeStart?.();
+      return py;
+    }
+    return nextY;
+  }
+
+  function wake() { if (!raf) { lastT = 0; raf = requestAnimationFrame(loop); } }
+
+  function loop(now) {
+    const dt = lastT ? Math.min((now - lastT) / 1000, .05) : .016;
+    lastT = now;
+
+    if (lampState === 1 && now >= holdUntil) lampState = 2;
+    if (paalState === 1 && now >= holdUntil) paalState = 2;
+
+    if (!dragging && Math.abs(vel) > 8) {
+      const prev = curY;
+      const next = Math.max(0, Math.min(maxDoc(), curY + vel * dt));
+      const clamped = checkStops(prev, next);
+      curY = targetY = clamped;
+      goTo(curY);
+      vel *= Math.pow(.05, dt);
+      if (clamped !== next) vel = 0;
+    } else if (!dragging && Math.abs(targetY - curY) > .5) {
+      const diff = targetY - curY;
+      const maxStep = (diff > 0 ? 520 : 950) * dt;
+      const step = Math.abs(diff) <= maxStep ? diff * Math.min(1, dt * 11) : Math.sign(diff) * maxStep;
+      const prev = curY;
+      const next = Math.max(0, Math.min(maxDoc(), curY + step));
+      curY = checkStops(prev, next);
+      if (curY !== next) targetY = curY;
+      goTo(curY);
+    } else {
+      raf = 0;
+      return;
+    }
+    raf = requestAnimationFrame(loop);
+  }
+
+  const locked = () => document.body.classList.contains('shut') || Boolean($('#box')?.open) || Boolean($('#worlds:popover-open'));
+
+  addEventListener('touchstart', e => {
+    if (e.touches.length !== 1 || locked()) return;
+    skip = Boolean(e.target.closest('#ink,#worlds,#box,input,textarea,select'));
+    if (skip) return;
+    curY = targetY = scrollY; vel = 0; axis = null; dragging = true;
+    startX = e.touches[0].clientX; startY = lastY = e.touches[0].clientY;
+    samples = [[lastY, performance.now()]];
+  }, { passive: true });
+
+  addEventListener('touchmove', e => {
+    if (skip || !dragging || e.touches.length !== 1 || locked()) return;
+    const cx = e.touches[0].clientX, cy = e.touches[0].clientY;
+    if (!axis) {
+      const adx = Math.abs(cx - startX), ady = Math.abs(cy - startY);
+      if (adx < 6 && ady < 6) return;
+      if (e.target.closest('.fan,.kalasam') && adx > ady) { axis = 'x'; dragging = false; return; }
+      axis = 'y';
+    }
+    if (e.cancelable) e.preventDefault();
+    const dy = lastY - cy;
+    lastY = cy;
+    const now = performance.now();
+    samples.push([cy, now]);
+    while (samples.length > 2 && now - samples[0][1] > 95) samples.shift();
+    const scaled = dy > 0 ? dy * .72 : dy;
+    const prev = curY;
+    const next = Math.max(0, Math.min(maxDoc(), curY + scaled));
+    curY = targetY = checkStops(prev, next);
+    goTo(curY);
+  }, { passive: false });
+
+  for (const ev of ['touchend', 'touchcancel']) addEventListener(ev, () => {
+    if (!dragging) return;
+    dragging = false;
+    if (axis === 'y' && samples.length >= 2) {
+      const [y0, t0] = samples[0], [y1, t1] = samples[samples.length - 1];
+      const dt = Math.max(.016, (t1 - t0) / 1000);
+      let v = (y0 - y1) / dt * (y0 > y1 ? .72 : 1);
+      v = Math.max(-850, Math.min(460, v));
+      if (Math.abs(v) > 35) { vel = v; wake(); }
+    }
+  }, { passive: true });
+
+  addEventListener('wheel', e => {
+    if (e.ctrlKey || locked() || e.target.closest('#worlds,#box')) return;
+    if (e.cancelable) e.preventDefault();
+    if (!raf) curY = targetY = scrollY;
+    vel = 0;
+    const d = Math.max(-160, Math.min(160, e.deltaY)) * (e.deltaY > 0 ? .5 : .8);
+    targetY = Math.max(0, Math.min(maxDoc(), targetY + d));
+    wake();
+  }, { passive: false });
+
+  addEventListener('scroll', () => {
+    if (!dragging && !raf) curY = targetY = scrollY;
+  }, { passive: true });
+
+  $('#lamp')?.addEventListener('click', () => { if (lampState === 1) lampState = 2; });
+  $$('a[href^="#"]').forEach(a => a.addEventListener('click', e => {
+    const target = $(a.getAttribute('href')); if (!target) return;
+    e.preventDefault();
+    vel = 0;
+    const y = Math.min(maxDoc(), topOf(a.getAttribute('href')));
+    if (y > topOf('#court')) lampState = 2;
+    if (y > topOf('#paal')) paalState = 2;
+    curY = targetY = scrollY;
+    // gentle scroll to target without getting trapped
+    targetY = y; wake();
+  }));
 }
 
 /* ---------- countdown ---------- */
@@ -434,3 +583,8 @@ const go = d => cur >= 0 && view(cards[(cur + d + cards.length) % cards.length])
 $('.pv').onclick = () => go(-1); $('.nx').onclick = () => go(1); $('.x').onclick = () => box.close();
 box.onclick = e => { if (e.target.matches('.stage')) box.close(); };
 box.onkeydown = e => { if (e.key === 'ArrowLeft') go(-1); if (e.key === 'ArrowRight') go(1); };
+
+/* ---------- client-side caching & load balancing on Vercel ---------- */
+if ('serviceWorker' in navigator && /^https?:/.test(location.protocol)) {
+  addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
+}
