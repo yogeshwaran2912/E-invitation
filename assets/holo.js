@@ -1,6 +1,6 @@
 /* Holographic glass for the family names. Every single name has its own 3D glass object; every couple has two linked rings.
    One small hidden canvas traces the glass, and each visible card receives its own picture from it. Loads last. */
-{
+(() => {
   const SRC = `#version 300 es
 precision highp float;
 out vec4 O; uniform float T,H,SZ; uniform vec2 M; uniform int K;
@@ -86,4 +86,4 @@ void main(){vec2 u=(gl_FragCoord.xy/SZ)*2.-1.;vec3 ro=vec3(0,0,4.4),rd=normalize
   addEventListener('deviceorientation', e => { if (e.gamma === null) return; tilt = true; tx = Math.max(-1, Math.min(1, e.gamma / 28)); ty = Math.max(-1, Math.min(1, (e.beta - 45) / 28)); }, { passive: true });
   addEventListener('pointermove', e => { if (e.pointerType === 'mouse') { tx = e.clientX / innerWidth * 2 - 1; ty = e.clientY / innerHeight * 2 - 1; } }, { passive: true });
   document.addEventListener('visibilitychange', wake); $('#move').addEventListener('click', wake);
-}
+})();

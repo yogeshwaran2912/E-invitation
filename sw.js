@@ -1,4 +1,4 @@
-const CACHE = 'tvs-illam-v1';
+const CACHE = 'tvs-illam-v2';
 const SHELL = ['./', './index.html', './assets/style.css', './assets/app.js'];
 
 self.addEventListener('install', e => {
