@@ -24,6 +24,7 @@
 .young{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));max-width:1100px;margin-top:2rem}
 .young canvas{width:min(100%,180px);margin-bottom:-.5rem}
 .plates canvas{width:min(86%,160px);margin:-.8rem auto -1rem}
+.plates canvas.own{width:60px;margin:0 auto -.35rem}
 :is(.js,#_) .plates li:hover>div{transform:translateY(-6px)}
 .js .young li{perspective:700px}
 .js .young li canvas{transition:transform .5s cubic-bezier(.2,.8,.2,1)}
@@ -89,6 +90,7 @@ html,body{overflow-x:clip;max-width:100%}
  .plates li{min-width:0}
  :is(.js,#_) .plates li.host{grid-column:1/-1;order:-1}
  .plates li.host canvas{width:210px;margin-block:-1.3rem -1.5rem}
+ .plates li.host canvas.own{width:84px;margin-block:0 -.4rem}
  .plates li.host>div span{font-size:1.5rem}
  .young{grid-template-columns:1fr 1fr;gap:.75rem;margin-top:1.4rem}
  :is(.js,#_) .young li{padding:.2rem .4rem .9rem}

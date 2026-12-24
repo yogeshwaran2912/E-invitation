@@ -47,6 +47,8 @@ void main(){vec2 u=(gl_FragCoord.xy/SZ)*2.-1.;vec3 ro=vec3(0,0,4.4),rd=normalize
 
   // which object each person receives, in the order of SINGLES
   const KIND = [0, 1, 6, 4, 7, 5, 8, 2, 3, 1, 6, 5, 8, 4, 0, 3, 7];
+  // the same for the couples, name by name: the two on a card always differ
+  const PAIR = [6, 1, 0, 8, 4, 7, 5, 6, 3, 2, 7, 0, 8, 5, 1, 4, 2, 6, 5, 3];
   const fam = $('#family'), tiles = [];
   $$('#couples li').forEach((li, i) => { const c = document.createElement('canvas'); $('div', li).prepend(c); tiles.push({ el: li, c, k: 9, h: i * .137 + .1 }); });
   $$('.young li').forEach((li, i) => tiles.push({ el: li, c: $('canvas', li), k: KIND[i % KIND.length], h: (i * .381966) % 1 }));
@@ -55,19 +57,28 @@ void main(){vec2 u=(gl_FragCoord.xy/SZ)*2.-1.;vec3 ro=vec3(0,0,4.4),rd=normalize
   const cv = document.createElement('canvas'); cv.width = cv.height = S;
   const gl = cv.getContext('webgl2', { alpha: true, premultipliedAlpha: true, antialias: false, depth: false });
   if (!gl) return;
-  tiles.forEach(t => { t.c.width = t.c.height = S; t.x = t.c.getContext('2d'); t.c.setAttribute('aria-hidden', 'true'); });
+  let person = 0;
+  const ready = (t, s) => { t.s = t.c.width = t.c.height = s; t.x = t.c.getContext('2d'); t.c.setAttribute('aria-hidden', 'true'); };
+  tiles.forEach(t => {
+    ready(t, S); if (t.k !== 9) return;
+    t.n = 0; t.own = $$('span', t.el).map(name => { const c = document.createElement('canvas'), o = { c, k: PAIR[person % PAIR.length], h: (person++ * .381966 + .2) % 1 }; c.className = 'own'; name.before(c); ready(o, S * .6 | 0); return o; });
+  });
   let u = null, run = false, clock = 3, last = 0, turn = 0, tx = 0, ty = 0, hx = 0, hy = 0, tilt = false, per = lowSpec ? 1 : 2, slow = 0;
   function build() {
     if (gl.isContextLost()) return false;
     const p = gl.createProgram();
     for (const [t, s] of [[gl.VERTEX_SHADER, '#version 300 es\nvoid main(){gl_Position=vec4(gl_VertexID==1?3.:-1.,gl_VertexID==2?3.:-1.,0,1);}'], [gl.FRAGMENT_SHADER, SRC]]) { const h = gl.createShader(t); gl.shaderSource(h, s); gl.compileShader(h); gl.attachShader(p, h); if (!gl.getShaderParameter(h, gl.COMPILE_STATUS) && !gl.isContextLost()) console.error('holo', gl.getShaderInfoLog(h)); }
     gl.linkProgram(p); if (!gl.getProgramParameter(p, gl.LINK_STATUS)) return false;
-    gl.useProgram(p); gl.viewport(0, 0, S, S); u = {}; for (const n of ['T', 'H', 'SZ', 'M', 'K']) u[n] = gl.getUniformLocation(p, n); gl.uniform1f(u.SZ, S); return true;
+    gl.useProgram(p); u = {}; for (const n of ['T', 'H', 'SZ', 'M', 'K']) u[n] = gl.getUniformLocation(p, n); return true;
   }
-  function paint(t) {
+  function paint(t, all) {
     if (!u || gl.isContextLost() || !t.x) return;
+    trace(t); if (t.own) all ? t.own.forEach(trace) : trace(t.own[t.n++ % t.own.length]); // in motion the two people take turns, to spare the phone
+  }
+  function trace(t) {
+    const s = t.s; gl.viewport(0, 0, s, s); gl.uniform1f(u.SZ, s);
     gl.uniform1f(u.T, clock); gl.uniform1f(u.H, t.h); gl.uniform1i(u.K, t.k); gl.uniform2f(u.M, hx, hy);
-    gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT); gl.drawArrays(gl.TRIANGLES, 0, 3); t.x.clearRect(0, 0, S, S); t.x.drawImage(cv, 0, 0);
+    gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT); gl.drawArrays(gl.TRIANGLES, 0, 3); t.x.clearRect(0, 0, s, s); t.x.drawImage(cv, 0, S - s, s, s, 0, 0, s, s);
   }
   const shown = () => tiles.filter(t => t.on);
   function frame(now) {
@@ -78,11 +89,12 @@ void main(){vec2 u=(gl_FragCoord.xy/SZ)*2.-1.;vec3 ro=vec3(0,0,4.4),rd=normalize
     fam.style.setProperty('--hx', hx.toFixed(3)); fam.style.setProperty('--hy', hy.toFixed(3));
     for (let i = 0; i < Math.min(per, list.length); i++) paint(list[turn++ % list.length]);
   }
-  function wake() { if (!u || !shown().length || document.hidden || gl.isContextLost()) return; if (calm()) return shown().forEach(paint); if (!run) { run = window.holoBusy = true; last = performance.now(); requestAnimationFrame(frame); } }
-  const io = new IntersectionObserver(es => { es.forEach(e => { const t = tiles.find(t => t.el === e.target); t.on = e.isIntersecting; t.el.classList.toggle('live', t.on); if (t.on && u && !t.seen) { t.seen = true; paint(t); } }); wake(); }, { rootMargin: '60px' });
+  function wake() { if (!u || !shown().length || document.hidden || gl.isContextLost()) return; if (calm()) return shown().forEach(t => paint(t, true)); if (!run) { run = window.holoBusy = true; last = performance.now(); requestAnimationFrame(frame); } }
+  const io = new IntersectionObserver(es => { es.forEach(e => { const t = tiles.find(t => t.el === e.target); if (!t) return; t.on = e.isIntersecting; t.el.classList.toggle('live', t.on); if (t.on && u && !t.seen) { t.seen = true; paint(t, true); } }); wake(); }, { rootMargin: '60px' });
   // the shader is built a little before the family section arrives, so nothing stutters at first sight
   new IntersectionObserver((es, o) => { if (es[0].isIntersecting) { o.disconnect(); if (build()) tiles.forEach(t => io.observe(t.el)); } }, { rootMargin: '1600px' }).observe(fam);
   cv.addEventListener('webglcontextlost', e => { e.preventDefault(); u = null; run = false; window.holoBusy = false; tiles.forEach(t => t.on = false); });
+  cv.addEventListener('webglcontextrestored', () => { if (build()) { tiles.forEach(t => t.seen = false); wake(); } });
   addEventListener('deviceorientation', e => { if (e.gamma === null) return; tilt = true; tx = Math.max(-1, Math.min(1, e.gamma / 28)); ty = Math.max(-1, Math.min(1, (e.beta - 45) / 28)); }, { passive: true });
   addEventListener('pointermove', e => { if (e.pointerType === 'mouse') { tx = e.clientX / innerWidth * 2 - 1; ty = e.clientY / innerHeight * 2 - 1; } }, { passive: true });
   document.addEventListener('visibilitychange', wake); $('#move').addEventListener('click', wake);
