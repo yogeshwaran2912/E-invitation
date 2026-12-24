@@ -196,7 +196,6 @@ async function choose(pick, from) {
   $('#worldlist').innerHTML = all;
   $$('[data-world]').forEach(b => b.onclick = () => choose(b.dataset.world, b));
   $('#worlds').addEventListener('toggle', e => e.newState === 'open' && worlds.warm());
-  $('#open').addEventListener('click', () => setTimeout(worlds.warm, 6000)); // get the other scenes ready quietly
   const mv = $('#move'), mark = () => mv.setAttribute('aria-checked', !calm());
   mv.onclick = () => { root.classList.toggle('calm'); store.set('motion', calm() ? 'off' : 'on'); mark(); worlds.wake(); window.wakeScene?.(3); };
   $('#motion').addEventListener('click', () => { store.set('motion', 'on'); mark(); worlds.wake(); });

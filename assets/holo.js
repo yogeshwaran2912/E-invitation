@@ -64,12 +64,21 @@ void main(){vec2 u=(gl_FragCoord.xy/SZ)*2.-1.;vec3 ro=vec3(0,0,4.4),rd=normalize
     t.n = 0; t.own = $$('span', t.el).map(name => { const c = document.createElement('canvas'), o = { c, k: PAIR[person % PAIR.length], h: (person++ * .381966 + .2) % 1 }; c.className = 'own'; name.before(c); ready(o, S * .6 | 0); return o; });
   });
   let u = null, run = false, clock = 3, last = 0, turn = 0, tx = 0, ty = 0, hx = 0, hy = 0, tilt = false, per = lowSpec ? 1 : 2, slow = 0;
-  function build() {
-    if (gl.isContextLost()) return false;
+  const ext = gl.getExtension('KHR_parallel_shader_compile');
+  function build(done) { // compiled in the background: asking for the result too early would freeze the page
+    if (gl.isContextLost()) return;
     const p = gl.createProgram();
-    for (const [t, s] of [[gl.VERTEX_SHADER, '#version 300 es\nvoid main(){gl_Position=vec4(gl_VertexID==1?3.:-1.,gl_VertexID==2?3.:-1.,0,1);}'], [gl.FRAGMENT_SHADER, SRC]]) { const h = gl.createShader(t); gl.shaderSource(h, s); gl.compileShader(h); gl.attachShader(p, h); if (!gl.getShaderParameter(h, gl.COMPILE_STATUS) && !gl.isContextLost()) console.error('holo', gl.getShaderInfoLog(h)); }
-    gl.linkProgram(p); if (!gl.getProgramParameter(p, gl.LINK_STATUS)) return false;
-    gl.useProgram(p); u = {}; for (const n of ['T', 'H', 'SZ', 'M', 'K']) u[n] = gl.getUniformLocation(p, n); return true;
+    for (const [t, s] of [[gl.VERTEX_SHADER, '#version 300 es\nvoid main(){gl_Position=vec4(gl_VertexID==1?3.:-1.,gl_VertexID==2?3.:-1.,0,1);}'], [gl.FRAGMENT_SHADER, SRC]]) { const h = gl.createShader(t); gl.shaderSource(h, s); gl.compileShader(h); gl.attachShader(p, h); }
+    gl.linkProgram(p);
+    (function wait() {
+      if (gl.isContextLost()) return;
+      if (ext && !gl.getProgramParameter(p, ext.COMPLETION_STATUS_KHR)) return setTimeout(wait, 60);
+      if (!gl.getProgramParameter(p, gl.LINK_STATUS)) return console.error('holo', gl.getProgramInfoLog(p));
+      start(p); done();
+    })();
+  }
+  function start(p) {
+    gl.useProgram(p); u = {}; for (const n of ['T', 'H', 'SZ', 'M', 'K']) u[n] = gl.getUniformLocation(p, n);
   }
   function paint(t, all) {
     if (!u || gl.isContextLost() || !t.x) return;
@@ -80,6 +89,7 @@ void main(){vec2 u=(gl_FragCoord.xy/SZ)*2.-1.;vec3 ro=vec3(0,0,4.4),rd=normalize
     gl.uniform1f(u.T, clock); gl.uniform1f(u.H, t.h); gl.uniform1i(u.K, t.k); gl.uniform2f(u.M, hx, hy);
     gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT); gl.drawArrays(gl.TRIANGLES, 0, 3); t.x.clearRect(0, 0, s, s); t.x.drawImage(cv, 0, S - s, s, s, 0, 0, s, s);
   }
+  let moved = -1e3; addEventListener('scroll', () => { moved = performance.now(); }, { passive: true });
   const shown = () => tiles.filter(t => t.on);
   function frame(now) {
     const list = shown(); if (!list.length || document.hidden || calm() || gl.isContextLost()) { run = false; window.holoBusy = false; return; }
@@ -87,14 +97,16 @@ void main(){vec2 u=(gl_FragCoord.xy/SZ)*2.-1.;vec3 ro=vec3(0,0,4.4),rd=normalize
     if (gap < 400) { slow = gap > 46 ? slow + 1 : Math.max(0, slow - .5); if (slow > 12 && per > 1) { per--; slow = 0; } } // slower phones refresh fewer cards at a time
     clock += Math.min(gap, 100) / 1000; if (!tilt) { const s = scrollY * .004; hx += (tx + Math.sin(clock * .6 + s) * .5 - hx) * .08; hy += (ty + Math.cos(clock * .5 + s) * .35 - hy) * .08; } else { hx += (tx - hx) * .12; hy += (ty - hy) * .12; }
     fam.style.setProperty('--hx', hx.toFixed(3)); fam.style.setProperty('--hy', hy.toFixed(3));
-    for (let i = 0; i < Math.min(per, list.length); i++) paint(list[turn++ % list.length]);
+    const n = now - moved < 160 ? 1 : per; // while the page is being scrolled, scrolling comes first
+    for (let i = 0; i < Math.min(n, list.length); i++) paint(list[turn++ % list.length]);
   }
   function wake() { if (!u || !shown().length || document.hidden || gl.isContextLost()) return; if (calm()) return shown().forEach(t => paint(t, true)); if (!run) { run = window.holoBusy = true; last = performance.now(); requestAnimationFrame(frame); } }
   const io = new IntersectionObserver(es => { es.forEach(e => { const t = tiles.find(t => t.el === e.target); if (!t) return; t.on = e.isIntersecting; t.el.classList.toggle('live', t.on); if (t.on && u && !t.seen) { t.seen = true; paint(t, true); } }); wake(); }, { rootMargin: '60px' });
-  // the shader is built a little before the family section arrives, so nothing stutters at first sight
-  new IntersectionObserver((es, o) => { if (es[0].isIntersecting) { o.disconnect(); if (build()) tiles.forEach(t => io.observe(t.el)); } }, { rootMargin: '1600px' }).observe(fam);
+  // built and drawn once while the doors are still closed, so nothing freezes during scrolling
+  const begin = () => setTimeout(() => build(() => { paint(tiles[0]); tiles.forEach(t => io.observe(t.el)); }), 150);
+  document.readyState === 'complete' ? begin() : addEventListener('load', begin);
   cv.addEventListener('webglcontextlost', e => { e.preventDefault(); u = null; run = false; window.holoBusy = false; tiles.forEach(t => t.on = false); });
-  cv.addEventListener('webglcontextrestored', () => { if (build()) { tiles.forEach(t => t.seen = false); wake(); } });
+  cv.addEventListener('webglcontextrestored', () => build(() => tiles.forEach(t => { t.seen = false; io.unobserve(t.el); io.observe(t.el); })));
   addEventListener('deviceorientation', e => { if (e.gamma === null) return; tilt = true; tx = Math.max(-1, Math.min(1, e.gamma / 28)); ty = Math.max(-1, Math.min(1, (e.beta - 45) / 28)); }, { passive: true });
   addEventListener('pointermove', e => { if (e.pointerType === 'mouse') { tx = e.clientX / innerWidth * 2 - 1; ty = e.clientY / innerHeight * 2 - 1; } }, { passive: true });
   document.addEventListener('visibilitychange', wake); $('#move').addEventListener('click', wake);

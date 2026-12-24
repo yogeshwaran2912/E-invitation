@@ -77,7 +77,7 @@
 
 /* ---------- the guest's kolam ---------- */
 {
-  const ink = $('#ink'), x = ink.getContext('2d'), g = $('#ground').getContext('2d'), N = 8, C = 500;
+  const ink = $('#ink'), x = ink.getContext('2d'), g = $('#ground').getContext('2d', { willReadFrequently: true }), N = 8, C = 500;
   const COL = [['வெள்ளை', '#fffdf5'], ['மஞ்சள்', '#ffc928'], ['குங்குமம்', '#e8203a'], ['இளஞ்சிவப்பு', '#ff6fa8'], ['பச்சை', '#3fd07a'], ['நீலம்', '#4aa8ff']];
   let strokes = [], cur = null, col = COL[0][1], demo = true;
   { // swept earth, sprinkled with water, and the dots
@@ -87,7 +87,7 @@
   }
   function seg(s, i) { // one small piece, turned and mirrored into all sixteen places
     const p = s.p, a = p[Math.max(0, i - 2)], b = p[Math.max(0, i - 1)], c = p[i], m = (u, v) => [(u[0] + v[0]) / 2, (u[1] + v[1]) / 2], A = i < 2 ? b : m(a, b), B = m(b, c);
-    x.strokeStyle = s.c; x.lineWidth = s.w || 7; x.lineCap = x.lineJoin = 'round'; x.shadowColor = '#0006'; x.shadowBlur = 5; x.shadowOffsetY = 2;
+    x.strokeStyle = s.c; x.lineWidth = s.w || 7; x.lineCap = x.lineJoin = 'round';
     for (let k = 0; k < N * 2; k++) { x.setTransform(1, 0, 0, 1, C, C); x.rotate((k >> 1) * Math.PI * 2 / N); if (k & 1) x.scale(1, -1); x.beginPath(); x.moveTo(...A); x.quadraticCurveTo(...b, ...B); x.stroke(); }
     x.setTransform(1, 0, 0, 1, 0, 0);
   }
