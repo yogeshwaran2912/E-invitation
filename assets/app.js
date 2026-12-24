@@ -584,7 +584,8 @@ $('.pv').onclick = () => go(-1); $('.nx').onclick = () => go(1); $('.x').onclick
 box.onclick = e => { if (e.target.matches('.stage')) box.close(); };
 box.onkeydown = e => { if (e.key === 'ArrowLeft') go(-1); if (e.key === 'ArrowRight') go(1); };
 
-/* ---------- client-side caching & load balancing on Vercel ---------- */
+/* ---------- clear any old service worker caches so fresh deploys always load ---------- */
 if ('serviceWorker' in navigator && /^https?:/.test(location.protocol)) {
-  addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
+  navigator.serviceWorker.getRegistrations().then(rs => rs.forEach(r => r.unregister())).catch(() => {});
+  if (window.caches) caches.keys().then(ks => ks.forEach(k => caches.delete(k))).catch(() => {});
 }
